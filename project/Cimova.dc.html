@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+html{scroll-behavior:auto}
+body{margin:0;background:#0A0714;color:#F3F0FA;font-family:Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+*{box-sizing:border-box}
+::selection{background:#9B6BFF;color:#fff}
+a{color:#B794FF;text-decoration:none}
+a:hover{color:#5EEAD4}
+input,textarea,button{font-family:inherit}
+@keyframes cmRise{0%{transform:translateY(170%) scale(.35);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes cmFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9%)}}
+@keyframes cmPulse{0%,100%{opacity:.65;transform:scale(.94)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes cmSpin{to{transform:rotate(360deg)}}
+@keyframes cmDraw{to{stroke-dashoffset:0}}
+@keyframes cmPing{0%{transform:scale(1);opacity:.8}100%{transform:scale(2.6);opacity:0}}
+@keyframes cmMarquee{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+
+<nav ref="{{ r.nav }}" style="position:fixed;top:0;left:0;right:0;z-index:50;height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,4vw,48px);transition:background .4s,border-color .4s,backdrop-filter .4s;border-bottom:1px solid transparent">
+  <a href="#top" onClick="{{ goTop }}" style="display:flex;align-items:center;gap:10px;color:#F3F0FA">
+    <svg width="30" height="30" viewBox="0 0 40 40"><defs><linearGradient id="cmLogoG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B794FF"></stop><stop offset="1" stop-color="#5EEAD4"></stop></linearGradient></defs><polygon points="1,36 13,18 20,26 27,16 39,36" fill="url(#cmLogoG)"></polygon><path d="M50 0C54 36 64 46 100 50C64 54 54 64 50 100C46 64 36 54 0 50C36 46 46 36 50 0Z" transform="translate(20.5 0) scale(.13)" fill="#F3F0FA"></path></svg>
+    <span style="font-weight:800;font-size:19px;letter-spacing:.16em">CIMOVΛ</span>
+  </a>
+  <div style="display:flex;align-items:center;gap:clamp(14px,2.4vw,34px)">
+    <sc-if value="{{ showLinks }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;gap:30px">
+        <sc-for list="{{ navLinks }}" as="l" hint-placeholder-count="4">
+          <a href="{{ l.href }}" onClick="{{ l.go }}" style="color:#CFC9E4;font-size:14px;font-weight:600;letter-spacing:.01em;transition:color .2s" style-hover="color:#FFFFFF">{{ l.label }}</a>
+        </sc-for>
+      </div>
+    </sc-if>
+    <div style="position:relative;display:flex;padding:3px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03)">
+      <div style="position:absolute;top:3px;bottom:3px;width:calc(50% - 3px);left:{{ pillLeft }};border-radius:999px;background:linear-gradient(100deg,#7C4DFF,#22C1B0);transition:left .45s cubic-bezier(.6,0,.2,1)"></div>
+      <button onClick="{{ setEs }}" style="position:relative;border:0;background:transparent;color:#FFFFFF;font:700 12px/1 'JetBrains Mono',monospace;letter-spacing:.08em;width:40px;height:30px;cursor:pointer">ES</button>
+      <button onClick="{{ setEn }}" style="position:relative;border:0;background:transparent;color:#FFFFFF;font:700 12px/1 'JetBrains Mono',monospace;letter-spacing:.08em;width:40px;height:30px;cursor:pointer">EN</button>
+    </div>
+  </div>
+</nav>
+
+<header id="top" ref="{{ r.hero }}" onMouseMove="{{ heroMove }}" style="position:relative;min-height:max(100svh,780px);overflow:hidden;background:radial-gradient(120% 80% at 50% 110%, #23124a 0%, #0A0714 60%)">
+  <sc-if value="{{ starfield }}" hint-placeholder-val="{{ true }}">
+    <canvas ref="{{ r.canvas }}" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
+  </sc-if>
+  <div style="position:absolute;left:-10%;top:10%;width:50vw;height:50vw;border-radius:50%;background:radial-gradient(circle, rgba(124,77,255,.20), transparent 65%);filter:blur(20px);pointer-events:none"></div>
+  <div style="position:absolute;right:-12%;top:30%;width:45vw;height:45vw;border-radius:50%;background:radial-gradient(circle, rgba(34,193,176,.14), transparent 65%);filter:blur(20px);pointer-events:none"></div>
+  {{ heroArt }}
+  <div ref="{{ r.heroText }}" style="position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(128px,19vh,190px) clamp(20px,5vw,64px) 0;max-width:1080px;margin:0 auto">
+    <div data-reveal="1" style="display:flex;align-items:center;gap:10px;padding:8px 16px 8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);backdrop-filter:blur(8px);font:600 12px/1 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#CFC9E4">
+      <span style="width:7px;height:7px;border-radius:50%;background:#5EEAD4;box-shadow:0 0 12px #5EEAD4"></span>{{ t.hero.eyebrow }}
+    </div>
+    <h1 data-reveal="1" data-delay="120" style="margin:28px 0 0;font-size:clamp(42px,7.4vw,108px);line-height:.98;font-weight:800;letter-spacing:-.04em;text-wrap:balance">{{ t.hero.t1 }} <span style="background:linear-gradient(100deg,#C4A6FF 10%,#5EEAD4 90%);-webkit-background-clip:text;background-clip:text;color:transparent">{{ t.hero.t2 }}</span></h1>
+    <p data-reveal="1" data-delay="260" style="margin:26px 0 0;max-width:640px;font-size:clamp(16px,1.5vw,19px);line-height:1.6;color:#B9B2D2;text-wrap:pretty">{{ t.hero.sub }}</p>
+    <div data-reveal="1" data-delay="400" style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:36px">
+      <a href="#historia" onClick="{{ goStory }}" style="display:flex;align-items:center;gap:10px;padding:15px 26px;border-radius:999px;background:linear-gradient(100deg,#7C4DFF,#22C1B0);color:#FFFFFF;font-weight:700;font-size:15px;box-shadow:0 10px 40px -10px rgba(124,77,255,.8);transition:transform .25s,box-shadow .25s" style-hover="transform:translateY(-2px);box-shadow:0 16px 50px -10px rgba(94,234,212,.7);color:#FFFFFF">{{ t.hero.c1 }} <span>↓</span></a>
+      <a href="#contacto" onClick="{{ goContact }}" style="padding:15px 26px;border-radius:999px;border:1px solid rgba(255,255,255,.2);color:#F3F0FA;font-weight:700;font-size:15px;background:rgba(255,255,255,.03);backdrop-filter:blur(8px);transition:background .25s,border-color .25s" style-hover="background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.4);color:#FFFFFF">{{ t.hero.c2 }}</a>
+    </div>
+  </div>
+</header>
+
+<section ref="{{ r.concept }}" style="position:relative;height:280vh;background:#0A0714">
+  <div style="position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding:0 20px">
+    <div ref="{{ r.cGlow }}" style="position:absolute;left:50%;top:50%;width:80vw;height:80vw;max-width:1100px;max-height:1100px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle, rgba(124,77,255,.28), rgba(34,193,176,.10) 40%, transparent 68%);opacity:0;pointer-events:none"></div>
+    <div style="position:relative;display:flex;align-items:center;gap:10px;font:600 12px/1 'JetBrains Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:#5EEAD4;margin-bottom:clamp(28px,5vh,56px)"><svg width="11" height="11" viewBox="0 0 100 100"><path d="M50 0C54 36 64 46 100 50C64 54 54 64 50 100C46 64 36 54 0 50C36 46 46 36 50 0Z" fill="currentColor"></path></svg>{{ t.concept.kicker }}</div>
+    <div style="position:relative;display:flex;align-items:baseline;font-size:clamp(58px,15vw,230px);line-height:1;font-weight:800;letter-spacing:-.03em;white-space:nowrap">
+      <span style="color:#F3F0FA">CIM</span>
+      <span ref="{{ r.cA }}" style="display:inline-block;overflow:hidden;max-width:.8em;color:#F3F0FA">A</span>
+      <span ref="{{ r.cGap }}" style="display:inline-block;width:.3em"></span>
+      <span ref="{{ r.cN }}" style="display:inline-block;overflow:hidden;max-width:.85em;color:#C4A6FF">N</span>
+      <span style="color:#C4A6FF">OV</span>
+      <span style="position:relative;display:inline-block">
+        <span ref="{{ r.cA2 }}" style="color:#C4A6FF">A</span>
+        <span ref="{{ r.cLam }}" style="position:absolute;left:0;top:0;opacity:0;background:linear-gradient(170deg,#C4A6FF,#5EEAD4);-webkit-background-clip:text;background-clip:text;color:transparent">Λ</span>
+        <span ref="{{ r.cStar }}" style="position:absolute;left:50%;bottom:88%;width:.34em;height:.34em;opacity:0;transform:translate(-50%,0) scale(0);filter:drop-shadow(0 0 18px rgba(196,166,255,.95))"><svg width="100%" height="100%" viewBox="0 0 100 100"><path d="M50 0C54 36 64 46 100 50C64 54 54 64 50 100C46 64 36 54 0 50C36 46 46 36 50 0Z" fill="#FFFFFF"></path></svg></span>
+      </span>
+    </div>
+    <div ref="{{ r.cLabels }}" style="position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,6vw,120px);max-width:880px;width:100%;margin-top:clamp(24px,4vh,48px)">
+      <div style="text-align:right;border-right:1px solid rgba(255,255,255,.12);padding-right:clamp(12px,3vw,40px)">
+        <div style="font:600 13px/1 'JetBrains Mono',monospace;letter-spacing:.2em;color:#F3F0FA">CIMA →</div>
+        <div style="margin-top:10px;font-size:clamp(14px,1.5vw,18px);line-height:1.5;color:#B9B2D2">{{ t.concept.l1 }}</div>
+      </div>
+      <div>
+        <div style="font:600 13px/1 'JetBrains Mono',monospace;letter-spacing:.2em;color:#C4A6FF">← NOVA</div>
+        <div style="margin-top:10px;font-size:clamp(14px,1.5vw,18px);line-height:1.5;color:#B9B2D2">{{ t.concept.l2 }}</div>
+      </div>
+    </div>
+    <div ref="{{ r.cTag }}" style="position:absolute;left:0;right:0;bottom:clamp(60px,14vh,140px);text-align:center;opacity:0;padding:0 20px">
+      <div style="font-size:clamp(26px,3.6vw,48px);font-weight:700;letter-spacing:-.02em">= {{ t.concept.tag }}</div>
+      <div style="margin-top:12px;font-size:clamp(15px,1.4vw,18px);color:#B9B2D2">{{ t.concept.tagSub }}</div>
+    </div>
+  </div>
+</section>
+
+<section id="historia" style="position:relative;padding:clamp(96px,13vw,170px) clamp(20px,5vw,64px);background:#0A0714">
+  <div style="max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(48px,7vw,110px)">
+    <div style="align-self:start;position:sticky;top:120px">
+      <div data-reveal="1" style="display:flex;align-items:center;gap:10px;font:600 12px/1 'JetBrains Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:#5EEAD4"><svg width="11" height="11" viewBox="0 0 100 100"><path d="M50 0C54 36 64 46 100 50C64 54 54 64 50 100C46 64 36 54 0 50C36 46 46 36 50 0Z" fill="currentColor"></path></svg>{{ t.story.kicker }}</div>
+      <h2 data-reveal="1" data-delay="100" style="margin:22px 0 0;font-size:clamp(34px,4.6vw,64px);line-height:1.02;font-weight:800;letter-spacing:-.035em;text-wrap:balance">{{ t.story.title }}</h2>
+    </div>
+    <div ref="{{ r.tl }}" style="position:relative;padding-left:44px">
+      <div style="position:absolute;left:9px;top:8px;bottom:8px;width:2px;border-radius:2px;background:rgba(255,255,255,.08)"></div>
+      <div ref="{{ r.tlFill }}" style="position:absolute;left:9px;top:8px;width:2px;height:0;border-radius:2px;background:linear-gradient(180deg,#9B6BFF,#5EEAD4);box-shadow:0 0 16px rgba(94,234,212,.6)"></div>
+      <div style="display:flex;flex-direction:column;gap:clamp(56px,8vw,96px)">
+        <sc-for list="{{ t.story.steps }}" as="s" hint-placeholder-count="3">
+          <div data-reveal="1" style="position:relative">
+            <div style="position:absolute;left:-44px;top:4px;width:20px;height:20px;border-radius:50%;background:#0A0714;border:2px solid #9B6BFF;box-shadow:0 0 0 6px rgba(155,107,255,.12)"></div>
+            <div style="font:600 13px/1 'JetBrains Mono',monospace;letter-spacing:.14em;color:#8E86AB">{{ s.k }}</div>
+            <h3 style="margin:14px 0 0;font-size:clamp(24px,2.4vw,32px);font-weight:700;letter-spacing:-.02em">{{ s.title }}</h3>
+            <p style="margin:14px 0 0;font-size:17px;line-height:1.7;color:#B9B2D2;max-width:520px;text-wrap:pretty">{{ s.body }}</p>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="mision" style="position:relative;padding:clamp(96px,13vw,170px) clamp(20px,5vw,64px);background:linear-gradient(180deg,#0A0714,#110A24 50%,#0A0714)">
+  <div style="max-width:1200px;margin:0 auto">
+    <div data-reveal="1" style="display:flex;align-items:center;gap:10px;font:600 12px/1 'JetBrains Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:#5EEAD4"><svg width="11" height="11" viewBox="0 0 100 100"><path d="M50 0C54 36 64 46 100 50C64 54 54 64 50 100C46 64 36 54 0 50C36 46 46 36 50 0Z" fill="currentColor"></path></svg>{{ t.mission.kicker }}</div>
+    <p ref="{{ r.words }}" style="margin:28px 0 0;font-size:clamp(32px,5.4vw,78px);line-height:1.08;font-weight:700;letter-spacing:-.035em;max-width:1100px">
+      <sc-for list="{{ words }}" as="w" hint-placeholder-count="10">
+        <span data-w="1" style="display:inline-block;margin-right:.24em;opacity:.16;transition:opacity .25s,color .25s">{{ w.w }}</span>
+      </sc-for>
+    </p>
+    <div data-reveal="1" style="margin-top:clamp(80px,10vw,140px);display:flex;align-items:center;gap:10px;font:600 12px/1 'JetBrains Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:#8E86AB">{{ t.mission.vk }}</div>
+    <div style="margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px">
+      <sc-for list="{{ t.mission.values }}" as="v" hint-placeholder-count="4">
+        <div data-reveal="1" onMouseMove="{{ spot }}" style="position:relative;min-height:280px;padding:30px 28px;border-radius:24px;border:1px solid rgba(255,255,255,.08);background:radial-gradient(420px circle at var(--mx,-200px) var(--my,-200px), rgba(155,107,255,.20), transparent 60%), rgba(255,255,255,.025);display:flex;flex-direction:column;justify-content:space-between;gap:36px;transition:border-color .3s,transform .3s" style-hover="border-color:rgba(196,166,255,.35);transform:translateY(-4px)">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font:600 13px/1 'JetBrains Mono',monospace;color:#5EEAD4">{{ v.n }}</span>
+            <svg width="16" height="16" viewBox="0 0 100 100"><path d="M50 0C54 36 64 46 100 50C64 54 54 64 50 100C46 64 36 54 0 50C36 46 46 36 50 0Z" fill="rgba(196,166,255,.5)"></path></svg>
+          </div>
+          <div>
+            <h3 style="margin:0;font-size:24px;line-height:1.15;font-weight:700;letter-spacing:-.02em;text-wrap:balance">{{ v.title }}</h3>
+            <p style="margin:12px 0 0;font-size:15.5px;line-height:1.6;color:#B9B2D2;text-wrap:pretty">{{ v.body }}</p>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<section id="equipo" style="position:relative;padding:clamp(96px,13vw,170px) clamp(20px,5vw,64px);background:#0A0714">
+  <div style="max-width:1200px;margin:0 auto">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px">
+      <div>
+        <div data-reveal="1" style="display:flex;align-items:center;gap:10px;font:600 12px/1 'JetBrains Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:#5EEAD4"><svg width="11" height="11" viewBox="0 0 100 100"><path d="M50 0C54 36 64 46 100 50C64 54 54 64 50 100C46 64 36 54 0 50C36 46 46 36 50 0Z" fill="currentColor"></path></svg>{{ t.team.kicker }}</div>
+        <h2 data-reveal="1" data-delay="100" style="margin:22px 0 0;font-size:clamp(34px,4.6vw,64px);line-height:1.02;font-weight:800;letter-spacing:-.035em;max-width:720px;text-wrap:balance">{{ t.team.title }}</h2>
+      </div>
+      <p data-reveal="1" data-delay="200" style="margin:0;max-width:380px;font-size:17px;line-height:1.6;color:#B9B2D2">{{ t.team.sub }}</p>
+    </div>
+    <div style="margin-top:clamp(48px,6vw,72px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px">
+      <sc-for list="{{ team }}" as="m" hint-placeholder-count="4">
+        <div data-reveal="1" style="padding:28px;border-radius:24px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.025);transition:transform .35s,border-color .35s,background .35s" style-hover="transform:translateY(-6px);border-color:rgba(94,234,212,.3);background:rgba(255,255,255,.045)">
+          <div style="position:relative;width:100%;aspect-ratio:1;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 30% 20%, rgba(155,107,255,.45), transparent 60%), radial-gradient(circle at 80% 90%, rgba(34,193,176,.35), transparent 55%), #150E2B;display:flex;align-items:center;justify-content:center">
+            <span style="font-size:clamp(48px,5vw,64px);font-weight:800;letter-spacing:-.02em;color:rgba(255,255,255,.9)">{{ m.initials }}</span>
+            <span style="position:absolute;left:12px;bottom:12px;font:500 10.5px/1 'JetBrains Mono',monospace;letter-spacing:.08em;color:rgba(255,255,255,.6);padding:6px 8px;border-radius:6px;background:rgba(0,0,0,.3)">{{ t.team.note }}</span>
+          </div>
+          <div style="margin-top:22px;font-size:20px;font-weight:700;letter-spacing:-.01em">{{ t.team.name }}</div>
+          <div style="margin-top:6px;font-size:14.5px;color:#5EEAD4;font-weight:600">{{ m.role }}</div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<section id="productos" style="position:relative;padding:clamp(96px,13vw,170px) clamp(20px,5vw,64px);background:linear-gradient(180deg,#0A0714,#0F0A20)">
+  <div style="max-width:1200px;margin:0 auto">
+    <div data-reveal="1" style="display:flex;align-items:center;gap:10px;font:600 12px/1 'JetBrains Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:#5EEAD4"><svg width="11" height="11" viewBox="0 0 100 100"><path d="M50 0C54 36 64 46 100 50C64 54 54 64 50 100C46 64 36 54 0 50C36 46 46 36 50 0Z" fill="currentColor"></path></svg>{{ t.products.kicker }}</div>
+    <h2 data-reveal="1" data-delay="100" style="margin:22px 0 0;font-size:clamp(34px,4.6vw,64px);line-height:1.02;font-weight:800;letter-spacing:-.035em;text-wrap:balance">{{ t.products.title }}</h2>
+    <p data-reveal="1" data-delay="200" style="margin:18px 0 0;max-width:520px;font-size:17px;line-height:1.6;color:#B9B2D2">{{ t.products.sub }}</p>
+    <div style="margin-top:clamp(48px,6vw,72px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px">
+      <div data-reveal="1">
+        <a href="https://cimova.app/es/glowapp" target="_blank" onMouseMove="{{ tilt }}" onMouseLeave="{{ untilt }}" style="display:block;position:relative;border-radius:28px;overflow:hidden;border:1px solid rgba(255,255,255,.1);background:#120B26;color:#F3F0FA;transition:transform .5s cubic-bezier(.2,.8,.2,1),border-color .3s;will-change:transform" style-hover="border-color:rgba(196,166,255,.4);color:#F3F0FA">
+          <div style="position:relative;height:260px;overflow:hidden;background:radial-gradient(circle at 25% 30%, rgba(155,107,255,.55), transparent 55%), radial-gradient(circle at 85% 70%, rgba(255,140,200,.25), transparent 50%), #1A0F38">
+            <div style="position:absolute;inset:0;background:radial-gradient(360px circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.14), transparent 60%)"></div>
+            <div style="position:absolute;left:28px;bottom:-.18em;font-size:clamp(96px,11vw,150px);font-weight:800;letter-spacing:-.05em;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.35)">Glow</div>
+            <div style="position:absolute;top:24px;left:28px;display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:rgba(10,7,20,.55);backdrop-filter:blur(8px);font:600 11.5px/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#FFFFFF">
+              <span style="position:relative;width:7px;height:7px"><span style="position:absolute;inset:0;border-radius:50%;background:#5EEAD4;animation:cmPing 1.8s ease-out infinite"></span><span style="position:absolute;inset:0;border-radius:50%;background:#5EEAD4"></span></span>{{ t.products.glowBadge }}
+            </div>
+          </div>
+          <div style="padding:30px 30px 32px">
+            <div style="font:600 12px/1 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#C4A6FF">{{ t.products.glowCat }}</div>
+            <div style="margin-top:12px;font-size:32px;font-weight:800;letter-spacing:-.03em">GlowApp</div>
+            <p style="margin:12px 0 0;font-size:16px;line-height:1.6;color:#B9B2D2;max-width:440px">{{ t.products.glowPitch }}</p>
+            <div style="margin-top:26px;display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:15px;color:#5EEAD4">{{ t.products.glowLink }} <span>→</span></div>
+          </div>
+        </a>
+      </div>
+      <div data-reveal="1" data-delay="140">
+        <a href="#contacto" onClick="{{ goContact }}" onMouseMove="{{ tilt }}" onMouseLeave="{{ untilt }}" style="display:block;position:relative;border-radius:28px;overflow:hidden;border:1px solid rgba(255,255,255,.1);background:#0D1420;color:#F3F0FA;transition:transform .5s cubic-bezier(.2,.8,.2,1),border-color .3s;will-change:transform" style-hover="border-color:rgba(94,234,212,.4);color:#F3F0FA">
+          <div style="position:relative;height:260px;overflow:hidden;background:radial-gradient(circle at 75% 30%, rgba(34,193,176,.45), transparent 55%), radial-gradient(circle at 15% 80%, rgba(124,77,255,.3), transparent 50%), #0E1B2A">
+            <div style="position:absolute;inset:0;background:radial-gradient(360px circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.14), transparent 60%)"></div>
+            <div style="position:absolute;left:28px;bottom:-.18em;font-size:clamp(96px,11vw,150px);font-weight:800;letter-spacing:-.05em;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.3)">Hogar</div>
+            <div style="position:absolute;top:24px;left:28px;padding:7px 12px;border-radius:999px;background:rgba(10,7,20,.55);backdrop-filter:blur(8px);font:600 11.5px/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#FFFFFF;border:1px dashed rgba(255,255,255,.3)">{{ t.products.homeBadge }}</div>
+          </div>
+          <div style="padding:30px 30px 32px">
+            <div style="font:600 12px/1 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#5EEAD4">{{ t.products.homeCat }}</div>
+            <div style="margin-top:12px;font-size:32px;font-weight:800;letter-spacing:-.03em">{{ t.products.homeName }}</div>
+            <p style="margin:12px 0 0;font-size:16px;line-height:1.6;color:#B9B2D2;max-width:440px">{{ t.products.homePitch }}</p>
+            <div style="margin-top:26px;display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:15px;color:#C4A6FF">{{ t.products.homeLink }} <span>→</span></div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contacto" style="position:relative;overflow:hidden;padding:clamp(96px,13vw,170px) clamp(20px,5vw,64px);background:#0A0714">
+  <div style="position:absolute;left:50%;top:0;width:1200px;height:600px;transform:translate(-50%,-40%);border-radius:50%;background:radial-gradient(closest-side, rgba(124,77,255,.22), transparent);pointer-events:none"></div>
+  <div style="position:relative;max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:clamp(48px,6vw,90px);align-items:start">
+    <div>
+      <div data-reveal="1" style="display:flex;align-items:center;gap:10px;font:600 12px/1 'JetBrains Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:#5EEAD4"><svg width="11" height="11" viewBox="0 0 100 100"><path d="M50 0C54 36 64 46 100 50C64 54 54 64 50 100C46 64 36 54 0 50C36 46 46 36 50 0Z" fill="currentColor"></path></svg>{{ t.contact.kicker }}</div>
+      <h2 data-reveal="1" data-delay="100" style="margin:22px 0 0;font-size:clamp(56px,9vw,128px);line-height:.95;font-weight:800;letter-spacing:-.05em;background:linear-gradient(100deg,#F3F0FA 30%,#C4A6FF 70%,#5EEAD4);-webkit-background-clip:text;background-clip:text;color:transparent">{{ t.contact.title }}</h2>
+      <p data-reveal="1" data-delay="200" style="margin:24px 0 0;max-width:460px;font-size:18px;line-height:1.6;color:#B9B2D2;text-wrap:pretty">{{ t.contact.sub }}</p>
+      <div data-reveal="1" data-delay="300" style="margin-top:40px;display:flex;flex-direction:column;gap:14px;align-items:flex-start">
+        <a href="mailto:hola@cimova.app" style="display:flex;align-items:baseline;gap:14px;font-size:clamp(22px,2.4vw,30px);font-weight:700;letter-spacing:-.02em;color:#F3F0FA;border-bottom:1px solid rgba(255,255,255,.2);padding-bottom:6px;transition:color .2s,border-color .2s" style-hover="color:#5EEAD4;border-color:#5EEAD4">hola@cimova.app <span style="font-size:.8em">↗</span></a>
+        <a href="https://wa.me/" target="_blank" style="margin-top:10px;display:flex;align-items:center;gap:10px;padding:12px 20px;border-radius:999px;border:1px solid rgba(94,234,212,.35);color:#5EEAD4;font-weight:700;font-size:15px;transition:background .2s" style-hover="background:rgba(94,234,212,.1);color:#5EEAD4"><span style="width:8px;height:8px;border-radius:50%;background:#5EEAD4"></span>{{ t.contact.wa }}</a>
+      </div>
+    </div>
+    <div data-reveal="1" data-delay="150" style="position:relative;padding:clamp(24px,3vw,40px);border-radius:28px;border:1px solid rgba(255,255,255,.1);background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));backdrop-filter:blur(12px);box-shadow:0 40px 120px -40px rgba(124,77,255,.45)">
+      <sc-if value="{{ notSent }}" hint-placeholder-val="{{ true }}">
+        <form onSubmit="{{ submit }}" style="display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px">
+            <sc-for list="{{ types }}" as="ty" hint-placeholder-count="3">
+              <button type="button" onClick="{{ ty.pick }}" style="padding:10px 16px;border-radius:999px;border:1px solid {{ ty.border }};background:{{ ty.bg }};color:#F3F0FA;font-weight:600;font-size:14px;cursor:pointer;transition:all .25s">{{ ty.label }}</button>
+            </sc-for>
+          </div>
+          <input value="{{ form.name }}" onChange="{{ onName }}" placeholder="{{ t.contact.name }}" style="width:100%;padding:16px 18px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(10,7,20,.5);color:#F3F0FA;font-size:16px;outline:none;transition:border-color .2s" style-focus="border-color:#9B6BFF"></input>
+          <input type="email" value="{{ form.email }}" onChange="{{ onEmail }}" placeholder="{{ t.contact.email }}" style="width:100%;padding:16px 18px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(10,7,20,.5);color:#F3F0FA;font-size:16px;outline:none;transition:border-color .2s" style-focus="border-color:#9B6BFF"></input>
+          <textarea value="{{ form.msg }}" onChange="{{ onMsg }}" placeholder="{{ t.contact.msg }}" rows="5" style="width:100%;padding:16px 18px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(10,7,20,.5);color:#F3F0FA;font-size:16px;outline:none;resize:vertical;transition:border-color .2s" style-focus="border-color:#9B6BFF"></textarea>
+          <button type="submit" style="margin-top:6px;padding:17px 26px;border:0;border-radius:14px;background:linear-gradient(100deg,#7C4DFF,#22C1B0);color:#FFFFFF;font-weight:700;font-size:16px;cursor:pointer;box-shadow:0 12px 40px -12px rgba(124,77,255,.9);transition:transform .2s,filter .2s" style-hover="transform:translateY(-2px);filter:brightness(1.1)">{{ t.contact.send }} →</button>
+        </form>
+      </sc-if>
+      <sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}">
+        <div style="min-height:360px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px">
+          <div style="width:72px;height:72px;filter:drop-shadow(0 0 24px rgba(94,234,212,.8))"><svg width="100%" height="100%" viewBox="0 0 100 100"><path d="M50 0C54 36 64 46 100 50C64 54 54 64 50 100C46 64 36 54 0 50C36 46 46 36 50 0Z" fill="#5EEAD4"></path></svg></div>
+          <div style="margin-top:10px;font-size:28px;font-weight:800;letter-spacing:-.02em">{{ t.contact.sentT }}</div>
+          <div style="font-size:16px;color:#B9B2D2">{{ t.contact.sentB }}</div>
+          <button onClick="{{ reset }}" style="margin-top:12px;padding:10px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#F3F0FA;font-weight:600;cursor:pointer">{{ t.contact.again }}</button>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+</section>
+
+<footer style="position:relative;overflow:hidden;padding:clamp(64px,8vw,100px) clamp(20px,5vw,64px) 0;background:#07050F;border-top:1px solid rgba(255,255,255,.06)">
+  <div style="max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:40px">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div style="font-weight:800;font-size:19px;letter-spacing:.16em">CIMOVΛ</div>
+      <div style="font-size:14.5px;line-height:1.6;color:#8E86AB;max-width:240px">{{ t.concept.tag }}</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;font-size:15px">
+      <div style="font:600 11.5px/1 'JetBrains Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:#8E86AB;margin-bottom:6px">{{ t.footer.products }}</div>
+      <a href="https://cimova.app/es/glowapp" style="color:#CFC9E4">GlowApp</a>
+      <span style="color:#6F688C">{{ t.products.homeName }} · {{ t.products.homeBadge }}</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;font-size:15px">
+      <div style="font:600 11.5px/1 'JetBrains Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:#8E86AB;margin-bottom:6px">{{ t.footer.company }}</div>
+      <sc-for list="{{ navLinks }}" as="l" hint-placeholder-count="4">
+        <a href="{{ l.href }}" onClick="{{ l.go }}" style="color:#CFC9E4">{{ l.label }}</a>
+      </sc-for>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;font-size:15px">
+      <div style="font:600 11.5px/1 'JetBrains Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:#8E86AB;margin-bottom:6px">{{ t.footer.legal }}</div>
+      <a href="{{ t.footer.privacyHref }}" style="color:#CFC9E4">{{ t.footer.privacy }}</a>
+      <a href="{{ t.footer.termsHref }}" style="color:#CFC9E4">{{ t.footer.terms }}</a>
+    </div>
+  </div>
+  <div style="max-width:1200px;margin:56px auto 0;padding-top:24px;border-top:1px solid rgba(255,255,255,.06);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:13.5px;color:#6F688C">
+    <span>© 2026 Cimova. {{ t.footer.rights }}</span>
+    <span>cimova.app</span>
+  </div>
+  <div style="margin-top:20px;text-align:center;font-size:clamp(80px,22vw,380px);line-height:.78;font-weight:800;letter-spacing:-.03em;background:linear-gradient(180deg,rgba(196,166,255,.35),rgba(94,234,212,.04) 85%);-webkit-background-clip:text;background-clip:text;color:transparent;user-select:none;white-space:nowrap">CIMOVΛ</div>
+</footer>
+
+<sc-if value="{{ showCookie }}" hint-placeholder-val="{{ false }}">
+  <div style="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;width:min(640px,calc(100% - 32px));display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:16px 16px 16px 22px;border-radius:18px;border:1px solid rgba(255,255,255,.12);background:rgba(18,12,36,.86);backdrop-filter:blur(16px);box-shadow:0 20px 60px -20px rgba(0,0,0,.7)">
+    <span style="font-size:14.5px;line-height:1.5;color:#CFC9E4;flex:1 1 260px">{{ t.cookie.text }}</span>
+    <div style="display:flex;gap:8px">
+      <button onClick="{{ rejectCookie }}" style="padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#F3F0FA;font-weight:600;font-size:14px;cursor:pointer">{{ t.cookie.reject }}</button>
+      <button onClick="{{ acceptCookie }}" style="padding:10px 18px;border-radius:999px;border:0;background:linear-gradient(100deg,#7C4DFF,#22C1B0);color:#FFFFFF;font-weight:700;font-size:14px;cursor:pointer">{{ t.cookie.accept }}</button>
+    </div>
+  </div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;defaultLang&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;es&quot;,&quot;en&quot;],&quot;default&quot;:&quot;es&quot;,&quot;tsType&quot;:&quot;'es'|'en'&quot;},&quot;showStarfield&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;}}">
+class Component extends DCLogic {
+  state = { lang: null, w: 1280, cookie: false, form: { name: '', email: '', msg: '' }, type: 0, sent: false };
+  r = {};
+  i18n = {
+    es: {
+      nav: { mission: 'Misión', story: 'Historia', team: 'Equipo', products: 'Productos', contact: 'Contacto' },
+      hero: { eyebrow: 'Tecnología para negocios de servicio', t1: 'Impulsamos cada negocio', t2: 'hacia una nueva cima.', sub: 'Cimova crea software bilingüe para los negocios latinos de servicio en EE.UU. — innovación, tecnología y estrategia hechas para el dueño.', c1: 'Nuestra historia', c2: 'Hablemos' },
+      concept: { kicker: 'El nombre', l1: 'La cumbre. El punto más alto, el máximo potencial.', l2: 'Lo nuevo. Una estrella que multiplica su brillo.', tag: 'La nueva cima.', tagSub: 'Llevar cada negocio a su siguiente punto de crecimiento.' },
+      story: { kicker: 'Nuestra historia', title: 'Nacimos viendo un hueco que nadie estaba llenando.', steps: [
+        { k: '01', title: 'Lo vimos de cerca', body: 'Salones, barberías, cuadrillas de limpieza: negocios latinos que sostienen barrios enteros en EE.UU., manejados con libretas, WhatsApp y memoria.' },
+        { k: '02', title: 'El hueco', body: 'El software existía, pero pensado para grandes cadenas, en inglés y con precios de corporación. Nadie lo estaba construyendo para el dueño.' },
+        { k: '03', title: 'Así nació Cimova', body: 'Tecnología bilingüe, simple y a la medida de quien atiende, cobra y hace crecer su negocio todos los días.' }
+      ] },
+      mission: { kicker: 'Misión', quote: 'Impulsar cada negocio hacia una nueva cima mediante innovación, tecnología y estrategia.', vk: 'Lo que nos mueve', values: [
+        { n: '01', title: 'Bilingüe de verdad', body: 'No traducimos al final. Diseñamos en español e inglés desde el primer día.' },
+        { n: '02', title: 'Para el dueño, no la corporación', body: 'Herramientas que se entienden en cinco minutos, entre cita y cita.' },
+        { n: '03', title: 'Cada cita cuenta', body: 'Proteger contra ausencias y pagos perdidos es un principio de diseño, no un extra.' },
+        { n: '04', title: 'Innovación con los pies en la tierra', body: 'Usamos tecnología nueva solo cuando resuelve un problema real.' }
+      ] },
+      team: { kicker: 'Equipo', title: 'Las personas detrás de Cimova.', sub: 'Un equipo pequeño, bilingüe y cercano a los negocios que servimos.', name: 'Nombre Apellido', note: 'FOTO PRÓXIMAMENTE', roles: ['Fundación y Dirección', 'Producto y Diseño', 'Ingeniería', 'Comunidad y Crecimiento'] },
+      products: { kicker: 'Productos', title: 'Lo que estamos construyendo.', sub: 'Cada producto tiene su propia casa. Aquí te los presentamos.', glowCat: 'Belleza y Bienestar', glowBadge: 'Disponible', glowPitch: 'Citas, recordatorios y pagos para salones, spas y barberías — en español y en inglés.', glowLink: 'Conocer GlowApp', homeName: 'Servicios del Hogar', homeCat: 'Hogar', homeBadge: 'Pronto', homePitch: 'Agenda, cotizaciones y cobros para limpieza, jardinería, plomería y más.', homeLink: 'Avísame cuando salga' },
+      contact: { kicker: 'Contacto', title: 'Hablemos.', sub: '¿Tienes un negocio de servicio, una idea o quieres sumarte al equipo? Escríbenos.', wa: 'Escríbenos por WhatsApp', name: 'Nombre', email: 'Correo electrónico', msg: '¿En qué podemos ayudarte?', types: ['Tengo un negocio', 'Quiero unirme', 'Otro'], send: 'Enviar mensaje', sentT: '¡Mensaje enviado!', sentB: 'Te respondemos en menos de 48 horas.', again: 'Enviar otro' },
+      footer: { products: 'Productos', company: 'Empresa', legal: 'Legal', privacy: 'Privacidad', terms: 'Términos', privacyHref: '/es/privacidad', termsHref: '/es/terminos', rights: 'Todos los derechos reservados.' },
+      cookie: { text: 'Usamos cookies para entender cómo se usa el sitio y mejorarlo.', accept: 'Aceptar', reject: 'Rechazar' }
+    },
+    en: {
+      nav: { mission: 'Mission', story: 'Story', team: 'Team', products: 'Products', contact: 'Contact' },
+      hero: { eyebrow: 'Technology for service businesses', t1: 'We lift every business', t2: 'toward a new peak.', sub: 'Cimova builds bilingual software for Latino-owned service businesses in the US — innovation, technology and strategy made for the owner.', c1: 'Our story', c2: "Let's talk" },
+      concept: { kicker: 'The name', l1: 'The summit. The highest point, full potential.', l2: 'The new. A star that multiplies its brightness.', tag: 'The new peak.', tagSub: 'Taking every business to its next point of growth.' },
+      story: { kicker: 'Our story', title: 'We started by seeing a gap nobody was filling.', steps: [
+        { k: '01', title: 'We saw it up close', body: 'Salons, barbershops, cleaning crews: Latino businesses that hold entire US neighborhoods together, run on notebooks, WhatsApp and memory.' },
+        { k: '02', title: 'The gap', body: 'Software existed — built for big chains, English-only, with enterprise pricing. Nobody was building it for the owner.' },
+        { k: '03', title: 'So Cimova was born', body: 'Bilingual technology, simple and shaped around the people who serve, charge and grow their business every day.' }
+      ] },
+      mission: { kicker: 'Mission', quote: 'To lift every business toward a new peak through innovation, technology and strategy.', vk: 'What drives us', values: [
+        { n: '01', title: 'Truly bilingual', body: "We don't translate at the end. We design in Spanish and English from day one." },
+        { n: '02', title: 'For the owner, not the enterprise', body: 'Tools you understand in five minutes, between one appointment and the next.' },
+        { n: '03', title: 'Every appointment counts', body: 'Protecting against no-shows and lost payments is a design principle, not an add-on.' },
+        { n: '04', title: 'Grounded innovation', body: 'We use new technology only when it solves a real problem.' }
+      ] },
+      team: { kicker: 'Team', title: 'The people behind Cimova.', sub: 'A small, bilingual team, close to the businesses we serve.', name: 'Full Name', note: 'PHOTO COMING SOON', roles: ['Founder & Direction', 'Product & Design', 'Engineering', 'Community & Growth'] },
+      products: { kicker: 'Products', title: "What we're building.", sub: 'Each product has its own home. Here we just introduce them.', glowCat: 'Beauty & Wellness', glowBadge: 'Live', glowPitch: 'Appointments, reminders and payments for salons, spas and barbershops — in Spanish and English.', glowLink: 'Explore GlowApp', homeName: 'Home Services', homeCat: 'Home', homeBadge: 'Soon', homePitch: 'Scheduling, quotes and payments for cleaning, landscaping, plumbing and more.', homeLink: 'Notify me at launch' },
+      contact: { kicker: 'Contact', title: "Let's talk.", sub: 'Run a service business, have an idea, or want to join the team? Write to us.', wa: 'Message us on WhatsApp', name: 'Name', email: 'Email', msg: 'How can we help?', types: ['I run a business', 'I want to join', 'Other'], send: 'Send message', sentT: 'Message sent!', sentB: "We'll reply within 48 hours.", again: 'Send another' },
+      footer: { products: 'Products', company: 'Company', legal: 'Legal', privacy: 'Privacy', terms: 'Terms', privacyHref: '/en/privacy', termsHref: '/en/terms', rights: 'All rights reserved.' },
+      cookie: { text: 'We use cookies to understand how the site is used and improve it.', accept: 'Accept', reject: 'Decline' }
+    }
+  };
+
+  constructor(p) {
+    super(p);
+    ['nav','hero','heroText','canvas','m1','m2','concept','cGlow','cA','cGap','cN','cA2','cLam','cStar','cLabels','cTag','tl','tlFill','words'].forEach(k => this.r[k] = React.createRef());
+    this.mx = 0; this.my = 0;
+  }
+
+  componentDidMount() {
+    let stored = null; try { stored = localStorage.getItem('cimova-lang'); } catch (e) {}
+    let ck = true; try { ck = !localStorage.getItem('cimova-cookie'); } catch (e) {}
+    this.reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.setState({ lang: stored || this.props.defaultLang || 'es', w: innerWidth, cookie: ck });
+    this.onResize = () => { this.setState({ w: innerWidth }); this.sizeCanvas(); this.update(); };
+    this.onScroll = () => { if (!this.ticking) { this.ticking = true; requestAnimationFrame(() => { this.ticking = false; this.update(); }); } };
+    addEventListener('resize', this.onResize);
+    addEventListener('scroll', this.onScroll, { passive: true });
+    this.io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { const el = e.target; el.style.opacity = '1'; el.style.transform = 'none'; this.io.unobserve(el); }
+    }), { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    setTimeout(() => { this.setupReveal(); this.update(); }, 30);
+    this.initStars();
+  }
+  componentDidUpdate(pp, ps) {
+    if (ps.lang !== this.state.lang || ps.sent !== this.state.sent) setTimeout(() => { this.setupReveal(); this.update(); }, 0);
+    if (pp.showStarfield !== this.props.showStarfield) setTimeout(() => this.initStars(), 0);
+  }
+  componentWillUnmount() {
+    removeEventListener('resize', this.onResize); removeEventListener('scroll', this.onScroll);
+    cancelAnimationFrame(this.raf); this.io && this.io.disconnect();
+  }
+
+  setupReveal() {
+    document.querySelectorAll('[data-reveal]').forEach(el => {
+      if (el.dataset.rv) return; el.dataset.rv = '1';
+      if (this.reduced) return;
+      const d = +(el.dataset.delay || 0);
+      el.style.opacity = '0'; el.style.transform = 'translateY(36px)';
+      el.style.transition = `opacity 1.1s cubic-bezier(.2,.7,.2,1) ${d}ms, transform 1.1s cubic-bezier(.2,.7,.2,1) ${d}ms` + (el.style.transition ? ',' + el.style.transition : '');
+      this.io.observe(el);
+    });
+  }
+
+  update() {
+    const vh = innerHeight, y = scrollY, R = this.r, cl = v => Math.max(0, Math.min(1, v));
+    const ease = v => v < .5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2;
+    if (R.nav.current) {
+      const s = R.nav.current.style, on = y > 40;
+      s.background = on ? 'rgba(10,7,20,.72)' : 'transparent';
+      s.backdropFilter = s.webkitBackdropFilter = on ? 'blur(16px) saturate(140%)' : 'none';
+      s.borderBottomColor = on ? 'rgba(255,255,255,.07)' : 'transparent';
+    }
+    if (!this.reduced) {
+      if (R.m1.current) R.m1.current.style.transform = `translateY(${y * 0.22}px)`;
+      if (R.m2.current) R.m2.current.style.transform = `translateY(${y * 0.1}px)`;
+      if (R.heroText.current && y < vh * 1.2) { R.heroText.current.style.transform = `translateY(${y * 0.35}px)`; R.heroText.current.style.opacity = String(cl(1 - y / (vh * 0.7))); }
+    }
+    const c = R.concept.current;
+    if (c && R.cA.current) {
+      const rc = c.getBoundingClientRect();
+      const p = this.reduced ? 1 : cl(-rc.top / (rc.height - vh));
+      const m = ease(cl((p - 0.08) / 0.42)), s = cl((p - 0.5) / 0.2), tg = cl((p - 0.68) / 0.2);
+      R.cA.current.style.maxWidth = (0.8 * (1 - m)) + 'em'; R.cA.current.style.opacity = String(1 - m);
+      R.cN.current.style.maxWidth = (0.85 * (1 - m)) + 'em'; R.cN.current.style.opacity = String(1 - m);
+      R.cGap.current.style.width = (0.3 * (1 - m)) + 'em';
+      R.cA2.current.style.opacity = String(1 - s); R.cLam.current.style.opacity = String(s);
+      R.cStar.current.style.opacity = String(s);
+      R.cStar.current.style.transform = `translate(-50%, ${(1 - s) * 40}%) scale(${s}) rotate(${(1 - s) * -180}deg)`;
+      R.cLabels.current.style.opacity = String(1 - m * 1.2); R.cLabels.current.style.transform = `translateY(${m * 30}px)`;
+      R.cTag.current.style.opacity = String(tg); R.cTag.current.style.transform = `translateY(${(1 - tg) * 24}px)`;
+      R.cGlow.current.style.opacity = String(Math.max(m * 0.4, s));
+      R.cGlow.current.style.transform = `translate(-50%,-50%) scale(${0.7 + s * 0.4})`;
+    }
+    if (R.tl.current && R.tlFill.current) {
+      const rt = R.tl.current.getBoundingClientRect();
+      const p = this.reduced ? 1 : cl((vh * 0.6 - rt.top) / rt.height);
+      R.tlFill.current.style.height = `calc(${p * 100}% - ${p * 16}px)`;
+    }
+    if (R.words.current) {
+      const rw = R.words.current.getBoundingClientRect();
+      const spans = R.words.current.querySelectorAll('[data-w]');
+      const p = this.reduced ? 1 : cl((vh * 0.85 - rw.top) / (rw.height + vh * 0.35));
+      const n = spans.length;
+      spans.forEach((el, i) => {
+        const o = cl(p * (n + 2) - i);
+        el.style.opacity = String(0.16 + 0.84 * o);
+        el.style.color = o > 0.98 && i >= n - 4 ? '#C4A6FF' : '';
+      });
+    }
+  }
+
+  sizeCanvas() {
+    const cv = this.r.canvas.current, h = this.r.hero.current; if (!cv || !h) return;
+    const dpr = Math.min(2, devicePixelRatio || 1), W = h.clientWidth, H = h.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr; this.cw = W; this.ch = H; this.dpr = dpr;
+    const n = Math.round(W * H / 4200);
+    this.stars = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H * 0.85, r: Math.random() * 1.3 + 0.2, sp: Math.random() * 1.5 + 0.3, ph: Math.random() * 6.28, c: Math.random() < .15 ? '94,234,212' : Math.random() < .3 ? '196,166,255' : '255,255,255' }));
+  }
+  initStars() {
+    cancelAnimationFrame(this.raf);
+    const cv = this.r.canvas.current; if (!cv) return;
+    this.sizeCanvas();
+    const ctx = cv.getContext('2d'); let shoot = null, next = 2500;
+    const loop = (t) => {
+      this.raf = requestAnimationFrame(loop);
+      if (scrollY > this.ch) return;
+      const { dpr, cw, ch } = this;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, cw, ch);
+      this.cmx = (this.cmx || 0) + (this.mx - (this.cmx || 0)) * 0.05;
+      this.cmy = (this.cmy || 0) + (this.my - (this.cmy || 0)) * 0.05;
+      for (const s of this.stars) {
+        const a = this.reduced ? 0.7 : 0.25 + 0.75 * Math.abs(Math.sin(t * 0.001 * s.sp + s.ph));
+        ctx.fillStyle = `rgba(${s.c},${a})`;
+        ctx.beginPath(); ctx.arc(s.x - this.cmx * s.r * 14, s.y - this.cmy * s.r * 10, s.r, 0, 6.283); ctx.fill();
+      }
+      if (this.reduced) return;
+      if (!shoot && t > next) { shoot = { x: Math.random() * cw * 0.7 + cw * 0.2, y: Math.random() * ch * 0.3, l: 0 }; }
+      if (shoot) {
+        shoot.l += 0.018; const k = shoot.l, len = 140;
+        const x = shoot.x - k * 520, y = shoot.y + k * 260;
+        const g = ctx.createLinearGradient(x, y, x + len, y - len / 2);
+        g.addColorStop(0, `rgba(255,255,255,${0.9 * (1 - k)})`); g.addColorStop(1, 'rgba(196,166,255,0)');
+        ctx.strokeStyle = g; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + len, y - len / 2); ctx.stroke();
+        if (k >= 1) { shoot = null; next = t + 3500 + Math.random() * 4000; }
+      }
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+
+  heroArt() {
+    if (this._art) return this._art;
+    const h = React.createElement, P = 'M50 0C54 36 64 46 100 50C64 54 54 64 50 100C46 64 36 54 0 50C36 46 46 36 50 0Z';
+    const lg = (id, a, b, v) => h('linearGradient', { id, x1: 0, y1: 0, x2: v ? 0 : 1, y2: v ? 1 : 0 }, h('stop', { offset: 0, stopColor: a }), h('stop', { offset: 1, stopColor: b }));
+    this._art = h('div', { style: { position: 'absolute', left: '50%', bottom: 0, width: 'max(100%, 960px)', aspectRatio: '1440 / 420', transform: 'translateX(-50%)', pointerEvents: 'none', zIndex: 1 } },
+      h('svg', { viewBox: '0 0 1440 420', preserveAspectRatio: 'none', style: { position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' } },
+        h('defs', null, lg('cmM1', '#2A1A58', '#0A0714', 1), lg('cmM2', '#241650', '#0A0714', 1), lg('cmM3', '#1C1240', '#0A0714', 1),
+          h('linearGradient', { id: 'cmRidge', x1: 0, y1: 0, x2: 1, y2: 0 }, h('stop', { offset: 0, stopColor: '#5EEAD4', stopOpacity: 0 }), h('stop', { offset: .5, stopColor: '#C4A6FF' }), h('stop', { offset: 1, stopColor: '#5EEAD4', stopOpacity: 0 }))),
+        h('g', { ref: this.r.m1 }, h('polygon', { points: '0,560 0,250 120,200 260,235 420,150 560,215 700,170 840,120 980,200 1120,160 1280,225 1440,180 1440,560', fill: 'url(#cmM1)', opacity: .8 })),
+        h('g', { ref: this.r.m2 }, h('polygon', { points: '0,560 0,300 180,230 360,290 540,210 640,250 760,300 900,220 1080,280 1260,210 1440,280 1440,560', fill: 'url(#cmM2)' })),
+        h('polygon', { points: '0,560 0,360 200,300 420,350 720,150 1020,350 1240,300 1440,360 1440,560', fill: 'url(#cmM3)' }),
+        h('polygon', { points: '720,150 880,560 1020,350', fill: 'rgba(155,107,255,.07)' }),
+        h('polyline', { points: '0,360 200,300 420,350 720,150 1020,350 1240,300 1440,360', fill: 'none', stroke: 'url(#cmRidge)', strokeWidth: 1.6, vectorEffect: 'non-scaling-stroke', pathLength: 1, style: { strokeDasharray: 1, strokeDashoffset: 1, animation: 'cmDraw 2.6s .3s cubic-bezier(.6,0,.2,1) forwards' } })
+      ),
+      h('div', { style: { position: 'absolute', left: '50%', top: '35.7%', width: 'clamp(64px, 7.5vw, 116px)', aspectRatio: '1', transform: 'translate(-50%, -80%)' } },
+        h('div', { style: { position: 'absolute', inset: '-140%', borderRadius: '50%', background: 'radial-gradient(circle, rgba(155,107,255,.45), rgba(94,234,212,.12) 35%, transparent 65%)', animation: 'cmPulse 5s ease-in-out infinite' } }),
+        h('div', { style: { position: 'absolute', inset: 0, animation: 'cmRise 2.4s .5s cubic-bezier(.2,.8,.2,1) both' } },
+          h('div', { style: { position: 'absolute', inset: 0, animation: 'cmFloat 6s ease-in-out 3s infinite' } },
+            h('svg', { viewBox: '-20 -20 140 140', style: { position: 'absolute', inset: '-20%', width: '140%', height: '140%', overflow: 'visible' } },
+              h('defs', null, h('radialGradient', { id: 'cmStarG' }, h('stop', { offset: 0, stopColor: '#FFFFFF' }), h('stop', { offset: .55, stopColor: '#E9DEFF' }), h('stop', { offset: 1, stopColor: '#8FF0E0' }))),
+              h('g', { style: { transformOrigin: '50px 50px', animation: 'cmSpin 16s linear infinite' } }, h('ellipse', { cx: 50, cy: 50, rx: 66, ry: 22, fill: 'none', stroke: 'rgba(94,234,212,.55)', strokeWidth: 1, strokeDasharray: '120 40' })),
+              h('path', { d: P, fill: 'url(#cmStarG)', style: { filter: 'drop-shadow(0 0 10px rgba(196,166,255,.95)) drop-shadow(0 0 30px rgba(124,77,255,.7))' } })
+            ))))
+    );
+    return this._art;
+  }
+
+  go = (id) => (e) => {
+    e && e.preventDefault();
+    const el = document.getElementById(id); if (!el) return;
+    window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - (id === 'top' ? 0 : 60), behavior: this.reduced ? 'auto' : 'smooth' });
+  };
+  setLang = (l) => () => { try { localStorage.setItem('cimova-lang', l); } catch (e) {} ; document.documentElement.lang = l; this.setState({ lang: l }); };
+  setCookie = (v) => () => { try { localStorage.setItem('cimova-cookie', v); } catch (e) {} ; this.setState({ cookie: false }); };
+  setForm = (k) => (e) => { const v = e.target.value; this.setState(s => ({ form: { ...s.form, [k]: v } })); };
+
+  renderVals() {
+    const lang = this.state.lang || this.props.defaultLang || 'es';
+    const t = this.i18n[lang] || this.i18n.es;
+    const initials = ['NA', 'NA', 'NA', 'NA'];
+    return {
+      t, r: this.r,
+      starfield: this.props.showStarfield ?? true,
+      showLinks: this.state.w >= 820,
+      pillLeft: lang === 'es' ? '3px' : '50%',
+      setEs: this.setLang('es'), setEn: this.setLang('en'),
+      navLinks: [['mision', t.nav.mission], ['historia', t.nav.story], ['equipo', t.nav.team], ['productos', t.nav.products], ['contacto', t.nav.contact]].map(([id, label]) => ({ href: '#' + id, label, go: this.go(id) })),
+      goTop: this.go('top'), goStory: this.go('historia'), goContact: this.go('contacto'),
+      heroArt: this.heroArt(),
+      heroMove: (e) => { this.mx = e.clientX / innerWidth - 0.5; this.my = e.clientY / innerHeight - 0.5; },
+      words: t.mission.quote.split(' ').map(w => ({ w })),
+      team: t.team.roles.map((role, i) => ({ role, initials: initials[i] })),
+      spot: (e) => { const el = e.currentTarget, b = el.getBoundingClientRect(); el.style.setProperty('--mx', (e.clientX - b.left) + 'px'); el.style.setProperty('--my', (e.clientY - b.top) + 'px'); },
+      tilt: (e) => {
+        if (this.reduced) return;
+        const el = e.currentTarget, b = el.getBoundingClientRect(), x = (e.clientX - b.left) / b.width - .5, y = (e.clientY - b.top) / b.height - .5;
+        el.style.transform = `perspective(1000px) rotateY(${x * 7}deg) rotateX(${-y * 7}deg) translateY(-4px)`;
+        el.style.setProperty('--mx', (e.clientX - b.left) + 'px'); el.style.setProperty('--my', (e.clientY - b.top) + 'px');
+      },
+      untilt: (e) => { e.currentTarget.style.transform = ''; },
+      types: t.contact.types.map((label, i) => {
+        const on = i === this.state.type;
+        return { label, bg: on ? 'linear-gradient(100deg,rgba(124,77,255,.55),rgba(34,193,176,.45))' : 'rgba(255,255,255,.03)', border: on ? 'rgba(196,166,255,.6)' : 'rgba(255,255,255,.14)', pick: () => this.setState({ type: i }) };
+      }),
+      form: this.state.form,
+      onName: this.setForm('name'), onEmail: this.setForm('email'), onMsg: this.setForm('msg'),
+      submit: (e) => { e.preventDefault(); this.setState({ sent: true }); },
+      reset: () => this.setState({ sent: false, form: { name: '', email: '', msg: '' } }),
+      sent: this.state.sent, notSent: !this.state.sent,
+      showCookie: this.state.cookie,
+      acceptCookie: this.setCookie('accepted'), rejectCookie: this.setCookie('rejected')
+    };
+  }
+}
+</script>
+</body>
+</html>
