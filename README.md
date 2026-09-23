@@ -1,3 +1,23 @@
+# Cimova — company site
+
+Implementation of the Claude Design handoff in `project/Cimova.dc.html` (Vite + React + TypeScript, static).
+
+```sh
+npm install
+npm run dev      # local dev server
+npm run build    # type-check + production build to dist/
+```
+
+- `src/i18n.ts` — all ES/EN copy (language persists in `localStorage` as `cimova-lang`)
+- `src/config.ts` — default language, star-field toggle, email / WhatsApp / GlowApp links
+- `src/components/` — one component per section; `src/motion.ts` holds the shared scroll/reveal helpers
+- `src/styles.css` — all styling, values taken 1:1 from the design
+
+Placeholders still to replace: team names/photos (`Team.tsx`), WhatsApp number (`config.ts`),
+and the contact form endpoint (`Contact.tsx` only shows the thank-you state today).
+
+---
+
 # CODING AGENTS: READ THIS FIRST
 
 This is a **handoff bundle** from Claude Design (claude.ai/design).
