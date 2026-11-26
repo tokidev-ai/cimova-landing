@@ -4,7 +4,11 @@ interface PeaksProps {
   className?: string;
 }
 
-/** "Cimas en capas": three overlapping mountain silhouettes, lavender fading into Noche. */
+/**
+ * "Cimas en capas": three overlapping mountain silhouettes, lavender fading into Noche.
+ * `preserveAspectRatio="none"`: the whole silhouette always fits its box (full width, never cropped at the
+ * peaks or the sides); strokes use non-scaling-stroke so the stretch does not distort the outlines.
+ */
 export function Peaks({ className }: PeaksProps) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const back = `peak-back-${uid}`;
@@ -15,7 +19,7 @@ export function Peaks({ className }: PeaksProps) {
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 1440 520"
-      preserveAspectRatio="xMidYMax slice"
+      preserveAspectRatio="none"
       aria-hidden="true"
       focusable="false"
       className={`peaks${className ? ` ${className}` : ''}`}
@@ -42,8 +46,9 @@ export function Peaks({ className }: PeaksProps) {
           d="M-20 520V318L170 176L322 292L548 96L790 280L992 150L1206 270L1346 188L1460 252V520Z"
           fill={`url(#${back})`}
           stroke={`url(#${back})`}
-          strokeWidth="14"
+          strokeWidth="10"
           strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
         />
       </g>
       <g data-peak-layer="mid">
@@ -51,8 +56,9 @@ export function Peaks({ className }: PeaksProps) {
           d="M-20 520V372L120 262L286 360L488 196L690 346L884 230L1088 352L1262 244L1460 360V520Z"
           fill={`url(#${mid})`}
           stroke={`url(#${mid})`}
-          strokeWidth="14"
+          strokeWidth="10"
           strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
         />
       </g>
       <g data-peak-layer="front">
@@ -63,6 +69,7 @@ export function Peaks({ className }: PeaksProps) {
           strokeOpacity="0.45"
           strokeWidth="2"
           strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
         />
       </g>
     </svg>
