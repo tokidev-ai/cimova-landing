@@ -1,0 +1,267 @@
+/* ---------- Section: Team (mission, values, people) ---------- */
+/* Compact on purpose: the app is the star. Content is visible by default; useReveal (GSAP) writes the
+   from-states on [data-reveal] nodes, which therefore carry no CSS transition on transform/opacity.
+   Hover lifts live on the inner cards and only under (hover: hover). */
+
+.team {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-block: clamp(3.5rem, 7vw, 6rem);
+  background: var(--noche);
+}
+.team__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.team__bg .halo {
+  opacity: 0.55;
+}
+
+.team__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  max-width: 44rem;
+  margin: 0 auto clamp(2rem, 4.5vw, 3.25rem);
+  text-align: center;
+}
+.team__title {
+  text-wrap: balance;
+}
+
+.team__label {
+  margin-bottom: 0.7rem;
+  font-family: var(--font-heading);
+  font-size: var(--fs-kicker);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--aqua);
+}
+
+/* ---- About: value proposition + mission, then the four values (side by side from 1024px) ---- */
+.team__about {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.75rem, 4vw, 2.5rem);
+  align-items: start;
+  margin-bottom: clamp(2.25rem, 5vw, 3.5rem);
+}
+@media (min-width: 1024px) {
+  .team__about {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 3.5rem;
+  }
+}
+
+.team__prop {
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  color: var(--niebla);
+  text-wrap: balance;
+}
+.team__mission {
+  margin-top: clamp(1.25rem, 2.6vw, 1.75rem);
+  max-width: 36rem;
+}
+.team__mission-text {
+  font-size: var(--fs-lead);
+  line-height: 1.6;
+  color: var(--lav-claro);
+}
+
+/* ---- Values: 1 column, 2x2 from 768px ---- */
+.team__values {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+}
+@media (min-width: 768px) {
+  .team__values {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+.value-slot,
+.person-slot {
+  display: flex; /* inner card fills the slot height, so rows stay even */
+  min-width: 0;
+}
+
+.value {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  align-content: start; /* extra row height never shifts the title off the icon */
+  column-gap: 0.75rem;
+  row-gap: 0.45rem;
+  width: 100%;
+  padding: 1.15rem 1.25rem 1.3rem;
+  border-radius: var(--r-md);
+}
+.value__icon {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.75rem;
+  background: rgba(94, 234, 212, 0.1);
+  border: 1px solid rgba(94, 234, 212, 0.25);
+  color: var(--aqua);
+}
+.value__title {
+  font-size: 1.125rem;
+}
+.value__text {
+  grid-column: 1 / -1;
+  font-size: var(--fs-small);
+  line-height: 1.6;
+  color: var(--lav-claro);
+}
+
+/* ---- People: 2 columns, 4 from 1024px ---- */
+.team__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+@media (min-width: 480px) {
+  .team__grid {
+    gap: 1rem;
+  }
+}
+@media (min-width: 1024px) {
+  .team__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+}
+
+.person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.2rem;
+  width: 100%;
+  padding: 1.35rem 0.75rem 1.3rem;
+  border-radius: var(--r-md);
+  text-align: center;
+}
+
+/* Same-size avatar slot in every state (icon / initials / photo), so cards never jump when data arrives. */
+.person__avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 4.5rem;
+  height: 4.5rem;
+  margin-bottom: 0.7rem;
+  border-radius: 50%;
+  box-shadow: 0 12px 30px -14px rgba(94, 234, 212, 0.6);
+}
+.person__face {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+/* Role-only: Noche disc, aqua icon, brand-gradient ring. */
+.person__face--icon {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(var(--noche), var(--noche)) padding-box,
+    var(--grad-brand) border-box;
+  color: var(--aqua);
+}
+/* Name, no photo: initials on the brand gradient. Noche on aqua/lavender is well above AA. */
+.person__face--initials {
+  background: var(--grad-brand);
+  color: var(--noche);
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+/* Photo: gradient ring made from the wrapper padding, the image fills the rest. */
+.person__avatar--photo {
+  padding: 2px;
+  background: var(--grad-brand);
+}
+.person__avatar--photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--noche);
+}
+
+.person__name {
+  font-family: var(--font-heading);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--niebla);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+/* Role-only: the role is the headline of the card, slightly lighter than a real name. */
+.person__name--role {
+  font-size: 1rem;
+  font-weight: 500;
+}
+.person__role {
+  font-size: var(--fs-small);
+  line-height: 1.4;
+  color: var(--lav-claro);
+  text-wrap: balance;
+  overflow-wrap: anywhere; /* long single-word roles never overflow the narrow card */
+}
+
+@media (min-width: 1024px) {
+  .person {
+    padding-top: 1.6rem;
+    padding-bottom: 1.5rem;
+  }
+  .person__avatar {
+    width: 5rem;
+    height: 5rem;
+  }
+}
+
+/* ---- Hover: a gentle lift on the inner card only (never on the data-reveal <li>) ---- */
+@media (hover: hover) {
+  .value,
+  .person {
+    transition:
+      transform var(--dur) var(--ease),
+      border-color var(--dur) var(--ease),
+      background-color var(--dur) var(--ease);
+  }
+  .value:hover,
+  .person:hover {
+    transform: translateY(-3px);
+    border-color: rgba(94, 234, 212, 0.32);
+    background: var(--glass-bg-strong);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .value,
+  .person {
+    transition: none;
+  }
+  .value:hover,
+  .person:hover {
+    transform: none;
+  }
+}

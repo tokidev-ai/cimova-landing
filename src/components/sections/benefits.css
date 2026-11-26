@@ -1,0 +1,135 @@
+/* ---------- Section: Why Cimova (benefits) ---------- */
+/* Content is visible by default; useReveal (GSAP) writes the from-states, so nothing here hides anything. */
+
+.benefits {
+  position: relative;
+  isolation: isolate;
+  overflow: clip; /* halos never cause horizontal scroll */
+  padding-block: var(--section-y);
+  background: var(--noche);
+}
+.benefits__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.benefits__bg .halo {
+  opacity: 0.8;
+}
+
+.benefits__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+  max-width: 54rem;
+  margin: 0 auto clamp(2.5rem, 6vw, 4.5rem);
+  text-align: center;
+}
+.benefits__title {
+  text-wrap: balance;
+}
+
+/* ---- Grid: 1 column, 2 from 768px, 3 from 1024px ---- */
+.benefits__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1rem, 2vw, 1.5rem);
+}
+@media (min-width: 768px) {
+  .benefits__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .benefits__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ---- Card ---- */
+.benefit {
+  --mx: 50%;
+  --my: 0%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.85rem;
+  min-width: 0;
+  padding: clamp(1.4rem, 2.4vw, 2rem);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  isolation: isolate;
+  /* No `transform` here: the card is a [data-reveal] node whose transform GSAP owns. */
+  transition:
+    border-color var(--dur) var(--ease),
+    background-color var(--dur) var(--ease);
+}
+/* Pointer-follow highlight: only shown once Benefits.tsx has set [data-spot] (desktop fine pointer, no reduced motion). */
+.benefit::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    360px circle at var(--mx) var(--my),
+    rgba(94, 234, 212, 0.2),
+    rgba(196, 166, 255, 0.1) 45%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+  pointer-events: none;
+}
+.benefit[data-spot]::before {
+  opacity: 1;
+}
+
+/* Icon in a gradient-ringed tile: Noche fill, aqua to lavender ring. */
+.benefit__tile {
+  display: grid;
+  place-items: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  margin-bottom: 0.4rem;
+  border: 1.5px solid transparent;
+  border-radius: 1.1rem;
+  background:
+    linear-gradient(var(--noche), var(--noche)) padding-box,
+    var(--grad-brand) border-box;
+  color: var(--aqua);
+  box-shadow: 0 10px 28px -12px rgba(94, 234, 212, 0.55);
+  transition:
+    box-shadow var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
+}
+/* Hover only where hovering exists (touch taps would leave the state stuck). */
+@media (hover: hover) {
+  .benefit:hover {
+    border-color: rgba(94, 234, 212, 0.32);
+    background: var(--glass-bg-strong);
+  }
+  .benefit:hover .benefit__tile {
+    box-shadow:
+      0 12px 34px -10px rgba(94, 234, 212, 0.75),
+      0 0 26px -6px rgba(196, 166, 255, 0.5);
+    transform: translateY(-2px);
+  }
+}
+
+.benefit__title {
+  text-wrap: balance;
+}
+.benefit__body {
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--lav-claro);
+}
+
+@media (min-width: 1024px) {
+  .benefit {
+    padding: 2rem 2rem 2.1rem;
+  }
+}

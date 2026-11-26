@@ -1,0 +1,61 @@
+/* Cimova design tokens. Palette is fixed by the brand manual. */
+:root {
+  /* Palette */
+  --noche: #0a0714;
+  --aqua: #5eead4;
+  --niebla: #f3f0fa;
+  --lav-claro: #b9b2d2;
+  --lav: #c4a6ff;
+
+  /* Derived surfaces */
+  --glass-bg: rgba(243, 240, 250, 0.05);
+  --glass-bg-strong: rgba(243, 240, 250, 0.08);
+  --glass-border: rgba(243, 240, 250, 0.12);
+  --surface-raised: #0e0a1d; /* opaque card fill a touch above Noche (featured plan) */
+  --glass-blur: 20px;
+  --hairline: rgba(243, 240, 250, 0.1);
+  --grad-brand: linear-gradient(120deg, #5eead4, #c4a6ff);
+  --aqua-soft: rgba(94, 234, 212, 0.18);
+  --lav-soft: rgba(196, 166, 255, 0.22);
+
+  /* Type */
+  --font-heading: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Lato', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --fs-h1: clamp(2.75rem, 6vw, 5.5rem);
+  --fs-h2: clamp(2rem, 4vw, 3.5rem);
+  --fs-h3: clamp(1.25rem, 1.6vw, 1.5rem);
+  --fs-lead: clamp(1.0625rem, 1.3vw, 1.3125rem);
+  --fs-body: 1rem;
+  --fs-small: 0.875rem;
+  --fs-kicker: 0.8125rem;
+
+  /* Radii */
+  --r-sm: 14px;
+  --r-md: 20px;
+  --r-lg: 28px;
+  --r-pill: 999px;
+
+  /* Spacing */
+  --gutter: 24px;
+  /* Room reserved for the floating nav. Keep equal to NAV_OFFSET in src/anim/motion.ts (motion.test.ts checks it). */
+  --nav-h: 80px;
+  --section-y: clamp(4.5rem, 9vw, 8rem);
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 0.2s;
+  --dur: 0.45s;
+
+  /* Layers */
+  --z-bg: 0;
+  --z-content: 1;
+  --z-nav: 50;
+  --z-overlay: 100;
+}
+
+@media (max-width: 479px) {
+  :root {
+    --gutter: 16px;
+  }
+}

@@ -1,0 +1,437 @@
+/* ---------- Section: Final CTA + Contact (#contacto) ---------- */
+/* Content is visible by default; useReveal (GSAP) writes the from-states on [data-reveal] nodes, which therefore
+   carry no CSS transition on transform/opacity. Hover effects sit under (hover: hover). */
+
+.contact {
+  position: relative;
+  background: var(--noche);
+}
+
+/* ================= Final CTA ================= */
+.final-cta {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-top: var(--section-y);
+  padding-bottom: clamp(5.5rem, 14vw, 11rem); /* room for the peaks to rise below the panel */
+  background:
+    radial-gradient(56rem 26rem at 50% 38%, rgba(196, 166, 255, 0.12), transparent 70%),
+    var(--noche);
+}
+.final-cta__peaks {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: -1;
+  height: clamp(11rem, 28vw, 24rem);
+  pointer-events: none;
+  /* The front layer ends in Noche; this fade makes the hand-off to the form section seamless. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
+  mask-image: linear-gradient(to bottom, #000 70%, transparent);
+}
+.final-cta__peaks .peaks {
+  width: 100%;
+  height: 100%;
+}
+.final-cta .halos {
+  z-index: -1;
+}
+
+.final-cta__inner {
+  display: flex;
+  justify-content: center;
+}
+.final-cta__panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 52rem;
+  padding: clamp(2rem, 5vw, 3.75rem) clamp(1.25rem, 5vw, 4rem) clamp(2rem, 5vw, 3.5rem);
+  border-radius: var(--r-lg);
+  text-align: center;
+  box-shadow:
+    inset 0 1px 0 rgba(243, 240, 250, 0.09),
+    0 0 0 1px rgba(196, 166, 255, 0.08),
+    0 40px 90px -40px rgba(0, 0, 0, 0.8),
+    0 0 80px -30px rgba(94, 234, 212, 0.25);
+}
+
+/* A Noche scrim under the glass tint keeps the halos glowing through while the Lavanda claro subtitle and the
+   ghost button text stay above 4.5:1 where a halo peaks behind them (measured 2.6:1 and 3.5:1 without it). */
+.final-cta__panel.glass {
+  background: linear-gradient(var(--glass-bg), var(--glass-bg)), rgba(10, 7, 20, 0.5);
+}
+
+/* Isotipo: unmodified; only a soft glow breathes behind it. */
+.final-cta__mark {
+  position: relative;
+  isolation: isolate;
+  width: 4.25rem;
+  margin-bottom: clamp(1.25rem, 3vw, 1.75rem);
+}
+.final-cta__mark .logo {
+  width: 100%;
+}
+.final-cta__mark::before {
+  content: '';
+  position: absolute;
+  inset: -70%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(94, 234, 212, 0.34), rgba(196, 166, 255, 0.2) 45%, transparent 70%);
+  animation: cta-glow 4s ease-in-out infinite;
+}
+@keyframes cta-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+.final-cta__title {
+  max-width: 22ch;
+  font-size: clamp(2rem, 4.6vw, 3.5rem);
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+}
+.final-cta__sub {
+  max-width: 38rem;
+  margin-top: 1.1rem;
+  font-size: var(--fs-lead);
+  color: var(--lav-claro);
+}
+.final-cta__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.85rem 1rem;
+  margin-top: clamp(1.75rem, 3.5vw, 2.5rem);
+}
+@media (max-width: 479px) {
+  .final-cta__actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+  .final-cta__actions .btn {
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+/* ================= Contact ================= */
+.contact__body {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-block: clamp(3rem, 7vw, 6rem) var(--section-y);
+}
+.contact__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.contact__bg .halo {
+  opacity: 0.5;
+}
+
+.contact__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 3rem);
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .contact__grid {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 4.5rem;
+  }
+  .contact__copy {
+    padding-top: 1rem;
+  }
+}
+
+.contact__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.1rem;
+}
+.contact__title {
+  font-size: clamp(2.25rem, 4.6vw, 3.75rem);
+}
+.contact__sub {
+  max-width: 30rem;
+  font-size: var(--fs-lead);
+  color: var(--lav-claro);
+}
+.contact__wa {
+  margin-top: 0.75rem;
+  max-width: 100%;
+}
+.contact__wa .btn {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}
+.contact__wa .icon {
+  color: var(--aqua);
+}
+
+.contact__card {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1.25rem, 3.4vw, 2.25rem);
+  border-radius: var(--r-lg);
+}
+
+/* ---- Form ---- */
+.form,
+.sent {
+  flex: 1;
+}
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.15rem;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+}
+.field__label {
+  font-family: var(--font-heading);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--niebla);
+}
+.field__control {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.7rem 0.95rem;
+  border: 1px solid rgba(185, 178, 210, 0.55); /* 3:1 against the dark surface */
+  border-radius: var(--r-sm);
+  background: rgba(10, 7, 20, 0.55);
+  color: var(--niebla);
+  font-size: 1rem; /* 16px: no zoom-on-focus on iOS */
+  line-height: 1.4;
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease);
+}
+.field__control--area {
+  min-height: 7.5rem;
+  resize: vertical;
+}
+.field__control:focus-visible {
+  outline: none;
+  border-color: var(--aqua);
+  box-shadow: 0 0 0 3px rgba(94, 234, 212, 0.28);
+}
+.field__control::placeholder {
+  color: var(--lav-claro);
+  opacity: 1;
+}
+
+.field__select {
+  position: relative;
+}
+.field__select .field__control {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.75rem;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.field__select .field__control[data-empty] {
+  color: var(--lav-claro); /* the placeholder option */
+}
+.field__select option {
+  background: #140e2a;
+  color: var(--niebla);
+}
+.field__chevron {
+  position: absolute;
+  top: 50%;
+  right: 0.95rem;
+  translate: 0 -50%;
+  color: var(--lav-claro);
+  pointer-events: none;
+}
+
+/* Error: lavender border + icon + message (never color alone). */
+.field[data-invalid] .field__control {
+  border-color: var(--lav);
+  box-shadow: 0 0 0 1px var(--lav);
+}
+.field[data-invalid] .field__control:focus-visible {
+  border-color: var(--aqua);
+  box-shadow:
+    0 0 0 1px var(--aqua),
+    0 0 0 4px rgba(94, 234, 212, 0.28);
+}
+.field__error {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  font-size: var(--fs-small);
+  line-height: 1.45;
+  color: var(--lav);
+}
+.field__error .icon {
+  margin-top: 0.1rem;
+}
+
+/* ---- Terms ---- */
+.terms {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+}
+.terms__box {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin: 0.1rem 0 0;
+  border: 1.5px solid rgba(185, 178, 210, 0.8);
+  border-radius: 6px;
+  background: rgba(10, 7, 20, 0.55) center / 0.9rem no-repeat;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+.terms__box:checked {
+  border-color: transparent;
+  background-color: var(--aqua);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230A0714' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+}
+.terms__box:focus-visible {
+  outline: none;
+  border-color: var(--aqua);
+  box-shadow: 0 0 0 3px rgba(94, 234, 212, 0.35);
+}
+.field--terms[data-invalid] .terms__box {
+  border-color: var(--lav);
+  box-shadow: 0 0 0 1px var(--lav);
+}
+.field--terms[data-invalid] .terms__box:focus-visible {
+  border-color: var(--aqua);
+  box-shadow:
+    0 0 0 1px var(--aqua),
+    0 0 0 4px rgba(94, 234, 212, 0.3);
+}
+.terms__label {
+  font-size: var(--fs-small);
+  line-height: 1.55;
+  color: var(--lav-claro);
+  cursor: pointer;
+}
+.terms__label a {
+  color: var(--aqua);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+.terms__label a:focus-visible {
+  outline: 2px solid var(--aqua);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.form__submit {
+  width: 100%;
+  margin-top: 0.35rem;
+}
+
+/* ---- Sent ---- */
+.sent {
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  padding: clamp(1.5rem, 4vw, 3rem) 0.5rem;
+  text-align: center;
+}
+.sent__mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 7rem;
+  height: 7rem;
+  margin-bottom: 0.5rem;
+}
+.sent__spark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: -7px 0 0 -7px;
+  opacity: 0;
+  animation: sent-burst 1.1s var(--ease) var(--delay, 0s) 1 forwards;
+}
+.sent__spark:nth-child(odd) {
+  color: var(--aqua);
+}
+@keyframes sent-burst {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.2);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), var(--y)) scale(1);
+  }
+}
+.sent__title {
+  font-size: clamp(1.625rem, 3vw, 2.125rem);
+  scroll-margin-top: 10rem; /* keep the star burst clear of the floating nav when focus scrolls here */
+}
+.sent__title:focus {
+  outline: none; /* programmatic focus target (screen readers announce it); not an interactive control */
+}
+.sent__body {
+  max-width: 26rem;
+  margin-bottom: 0.5rem;
+  color: var(--lav-claro);
+}
+
+/* ---- Hover: only with a real hover device ---- */
+@media (hover: hover) {
+  .field__control:hover:not(:focus-visible) {
+    border-color: rgba(196, 166, 255, 0.85);
+  }
+  .terms__box:hover:not(:checked) {
+    border-color: var(--aqua);
+  }
+  .terms__label a:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sent__spark {
+    display: none; /* no burst; the static star remains */
+  }
+  .final-cta__mark::before {
+    animation: none;
+    opacity: 0.8;
+  }
+}

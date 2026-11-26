@@ -1,0 +1,216 @@
+/* ---------- Section: CIMA (copy + animated WhatsApp-style chat) ---------- */
+/* Content is visible by default; useReveal (GSAP) writes the from-states, so nothing here hides anything. */
+
+.cima {
+  position: relative;
+  isolation: isolate;
+  overflow: clip; /* glow, rays and halos never cause horizontal scroll */
+  padding-block: var(--section-y);
+  background: var(--noche);
+}
+.cima__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.cima__bg .halo {
+  opacity: 0.7;
+}
+
+/* ---- Layout: copy left, phone right from 1024px; stacked (copy first) below ---- */
+.cima__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(3rem, 8vw, 4.5rem);
+}
+@media (min-width: 1024px) {
+  .cima__grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: clamp(3rem, 6vw, 6rem);
+  }
+}
+
+/* ---- Copy ---- */
+.cima__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+  min-width: 0;
+}
+.cima__title {
+  max-width: 17ch;
+  text-wrap: balance;
+}
+.cima__text {
+  max-width: 34rem;
+  font-size: var(--fs-lead);
+  line-height: 1.6;
+  color: var(--lav-claro);
+}
+
+.cima__points {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-block: 0.4rem 0.6rem;
+}
+.cima__point {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  color: var(--niebla);
+}
+.cima__point-star {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--glass-border);
+  border-radius: 50%;
+  background: var(--glass-bg-strong);
+  box-shadow: 0 0 18px -6px rgba(94, 234, 212, 0.55);
+}
+
+.cima__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-top: 0.5rem;
+}
+@media (max-width: 479px) {
+  .cima__ctas {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+  .cima__ctas .btn {
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+/* ---- Stage: phone + light ---- */
+.cima__stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* the phone's width: min() must not widen the track */
+  place-items: center;
+  min-width: 0;
+  padding-block: 1rem;
+}
+/* The float lives on an inner wrapper; the stage itself is moved by the GSAP reveal. */
+.cima__float {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  place-items: center;
+  animation: cima-float 7s ease-in-out infinite;
+}
+.cima__phone {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  place-items: center;
+}
+
+.cima__light {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+/* Soft rays fanning out behind the phone: conic gradients only, masked to fade out (no blur filters). */
+.cima__rays {
+  position: absolute;
+  width: min(54rem, 170vw);
+  aspect-ratio: 1;
+  -webkit-mask-image: radial-gradient(circle, #000 0, rgba(0, 0, 0, 0.6) 40%, transparent 70%);
+  mask-image: radial-gradient(circle, #000 0, rgba(0, 0, 0, 0.6) 40%, transparent 70%);
+}
+.cima__rays-spin {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(196, 166, 255, 0.5) 14deg,
+    transparent 30deg,
+    transparent 58deg,
+    rgba(94, 234, 212, 0.4) 72deg,
+    transparent 88deg,
+    transparent 118deg,
+    rgba(196, 166, 255, 0.46) 132deg,
+    transparent 148deg,
+    transparent 182deg,
+    rgba(94, 234, 212, 0.38) 196deg,
+    transparent 212deg,
+    transparent 246deg,
+    rgba(196, 166, 255, 0.46) 260deg,
+    transparent 276deg,
+    transparent 308deg,
+    rgba(94, 234, 212, 0.34) 322deg,
+    transparent 338deg
+  );
+  animation: cima-rays 120s linear infinite;
+  will-change: transform;
+}
+.cima__glow {
+  position: absolute;
+  width: min(42rem, 130vw);
+  aspect-ratio: 0.95;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side at 40% 44%, rgba(196, 166, 255, 0.55), transparent 80%),
+    radial-gradient(closest-side at 62% 60%, rgba(94, 234, 212, 0.4), transparent 82%);
+  animation: cima-breathe 6s ease-in-out infinite;
+}
+
+.cima__star {
+  position: absolute;
+}
+.cima__star--a {
+  top: 8%;
+  left: 6%;
+}
+.cima__star--b {
+  right: 9%;
+  top: 22%;
+}
+.cima__star--c {
+  right: 14%;
+  bottom: 9%;
+}
+
+@keyframes cima-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@keyframes cima-breathe {
+  0%,
+  100% {
+    opacity: 0.75;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes cima-rays {
+  to {
+    transform: rotate(360deg);
+  }
+}

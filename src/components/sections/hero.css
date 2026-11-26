@@ -1,0 +1,276 @@
+/* ---------- Section: Hero ---------- */
+/* Content is visible by default; Hero.tsx (GSAP) writes the from-states, so nothing here hides anything. */
+
+.hero {
+  --peaks-h: clamp(170px, 26vw, 380px);
+  position: relative;
+  isolation: isolate;
+  overflow: clip; /* halos / peaks / the overlapping card never cause horizontal scroll */
+  min-height: min(100svh, 64rem);
+  padding-top: calc(var(--nav-h) + clamp(1.5rem, 4vw, 3.5rem));
+  padding-bottom: max(4rem, calc(var(--peaks-h) * 0.4));
+  background: var(--noche);
+}
+
+/* ---- Background layers ---- */
+.hero__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.hero__halos {
+  position: absolute;
+  inset: 0;
+}
+.hero__bg .halo--lav {
+  background: radial-gradient(circle at 50% 50%, rgba(196, 166, 255, 0.34), rgba(196, 166, 255, 0) 68%);
+}
+.hero__bg .halo--aqua {
+  background: radial-gradient(circle at 50% 50%, rgba(94, 234, 212, 0.26), rgba(94, 234, 212, 0) 68%);
+}
+.hero__sparkles {
+  opacity: 0.85;
+}
+.hero__peaks {
+  position: absolute;
+  inset: auto 0 -1px 0;
+  transform: translateY(12%);
+}
+.hero__peaks .peaks {
+  width: 100%;
+  height: var(--peaks-h);
+}
+/* The peaks' base fill is lighter than Noche: fade it out over the hero's last stretch so there is no hard seam
+   where the next section starts. Above the background layers (painted after them), below the content. */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: clamp(56px, 9vw, 150px);
+  background: linear-gradient(to bottom, rgba(10, 7, 20, 0), var(--noche));
+  pointer-events: none;
+}
+
+/* Loose Nova stars: pulse (from .nova--glow) plus a very slow turn. They are a graphic element, not the logo. */
+.hero__star {
+  position: absolute;
+  display: block;
+  animation: hero-turn 48s linear infinite;
+}
+.hero__star--a {
+  right: 14%;
+  top: 14%;
+}
+.hero__star--b {
+  right: 6%;
+  top: 37%;
+  animation-duration: 64s;
+  animation-direction: reverse;
+}
+.hero__star--c {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .hero__star--a {
+    right: auto;
+    left: 47%;
+    top: 22%;
+  }
+  .hero__star--b {
+    right: auto;
+    left: 6%;
+    top: 56%;
+  }
+  .hero__star--c {
+    display: block;
+    right: 5%;
+    top: 14%;
+    animation-duration: 56s;
+  }
+}
+@keyframes hero-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---- Layout: single column (copy, then mockups) ---- */
+.hero__grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2.5rem, 8vw, 4rem);
+  align-items: center;
+}
+
+.hero__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(1.1rem, 2vw, 1.5rem);
+  min-width: 0;
+}
+.hero__title {
+  /* font-size comes from the h1 token clamp (--fs-h1) */
+  max-width: 11ch;
+  text-wrap: balance;
+}
+.hero__word {
+  display: inline-block;
+  white-space: pre; /* keeps each word's trailing space */
+}
+.hero__accent {
+  display: inline;
+  padding-bottom: 0.08em; /* descenders stay inside the gradient box */
+}
+/* The closing period keeps the body color instead of the gradient. */
+.hero__punct {
+  color: var(--niebla);
+  -webkit-text-fill-color: var(--niebla);
+}
+.hero__sub {
+  max-width: 34rem;
+  font-size: var(--fs-lead);
+  line-height: 1.55;
+  color: var(--lav-claro);
+}
+.hero__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  margin-top: 0.4rem;
+}
+.hero__cta {
+  display: inline-flex;
+}
+.hero__audience {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.4rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--hairline);
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--niebla);
+  /* may sit over the peaks: keep it legible */
+  text-shadow: 0 0 12px var(--noche), 0 1px 3px rgba(10, 7, 20, 0.9);
+}
+
+/* ---- Mockup stack: Bookings window + overlapping Overview card ---- */
+.hero__stage {
+  position: relative;
+  min-width: 0;
+  padding-bottom: 3.5rem; /* room for the card that hangs below the window */
+}
+.hero__glow {
+  position: absolute;
+  inset: -12% -10%;
+  z-index: -1;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side at 62% 45%, rgba(196, 166, 255, 0.34), transparent 100%),
+    radial-gradient(closest-side at 30% 70%, rgba(94, 234, 212, 0.2), transparent 100%);
+  filter: blur(40px);
+}
+.hero__bookings {
+  position: relative;
+  width: 100%; /* .win is a width:100% container-query element: it needs a sized parent */
+}
+.hero__overview {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 66%;
+  z-index: 1;
+}
+.hero__float {
+  width: 100%;
+}
+.hero__overview .win {
+  box-shadow:
+    inset 0 1px 0 rgba(243, 240, 250, 0.1),
+    0 0 0 1px rgba(94, 234, 212, 0.12),
+    0 36px 70px -24px rgba(0, 0, 0, 0.9),
+    0 0 60px -30px rgba(94, 234, 212, 0.5);
+}
+
+/* ---- Two columns from 1024px ---- */
+@media (min-width: 1024px) {
+  .hero__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+    gap: clamp(2rem, 4vw, 4rem);
+    align-items: start;
+  }
+  .hero__copy {
+    padding-top: clamp(0.5rem, 2.5vw, 2.5rem);
+  }
+  .hero__title {
+    max-width: 12ch;
+  }
+  .hero__stage {
+    /* Bleeds into the page margin (never past it) so the Bookings window can be generous. */
+    --bleed: clamp(0px, max(24px, (100vw - 1200px) / 2) - 16px, 4rem);
+    margin-right: calc(var(--bleed) * -1);
+    padding-bottom: 4.5rem;
+  }
+  .hero__bookings {
+    width: 92%;
+  }
+  .hero__overview {
+    right: 0;
+    bottom: 0;
+    width: max(27rem, 64%); /* wide enough for the three-tile stat row (container query at 26rem) */
+  }
+}
+/* Below 1280 the stage is too narrow for the wide card: zoom it so the window still lays out as tiles
+   (its container query reads the pre-zoom width) while taking less room over the Bookings window. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .hero__overview {
+    width: 70%;
+  }
+  .hero__overview .win {
+    zoom: 0.8;
+  }
+}
+
+@media (max-width: 479px) {
+  /* Phones: three bookings and a smaller Overview card that tucks over the window's lower-right corner. */
+  .hero__stage {
+    padding-bottom: 0;
+  }
+  .hero__bookings [data-mock-row]:nth-child(n + 4) {
+    display: none;
+  }
+  .hero__overview {
+    position: relative;
+    inset: auto;
+    width: 68%;
+    margin: -2.5rem 0 0 auto;
+  }
+  .hero__overview .win {
+    zoom: 0.86;
+  }
+  /* The lower "recent payments" panel is dropped to keep the phone card compact. */
+  .hero__overview .panel:last-child {
+    display: none;
+  }
+  .hero__star--a,
+  .hero__star--b {
+    display: none;
+  }
+  .hero__ctas {
+    width: 100%;
+    gap: 0.6rem;
+  }
+  .hero__cta,
+  .hero__cta .btn {
+    width: 100%;
+  }
+  .hero__cta .btn {
+    min-height: 48px;
+    padding-block: 0.8rem;
+  }
+}

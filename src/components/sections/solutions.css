@@ -1,0 +1,217 @@
+/* ---------- Section: Solutions ---------- */
+/* Content is visible by default; useReveal (GSAP) writes the from-states on the <article>.
+   Tilt + spotlight live on the inner card, so no transform/opacity transition touches a GSAP node. */
+
+.solutions {
+  position: relative;
+  isolation: isolate;
+  overflow: clip; /* halos never cause horizontal scroll */
+  padding-block: var(--section-y);
+  background: linear-gradient(to bottom, var(--noche), #0d0920 55%, var(--noche));
+}
+.solutions__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.solutions__bg .halo {
+  opacity: 0.75;
+}
+
+.solutions__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+  max-width: 44rem;
+  margin: 0 auto clamp(2.5rem, 6vw, 4.5rem);
+  text-align: center;
+}
+.solutions__sub {
+  font-size: var(--fs-lead);
+  color: var(--lav-claro);
+}
+
+/* ---- Grid: 1 column, 2x2 from 768px, 4 across from 1200px ---- */
+.solutions__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1rem, 2vw, 1.5rem);
+}
+@media (min-width: 768px) {
+  .solutions__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1200px) {
+  .solutions__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ---- Card ---- */
+.solution {
+  display: flex; /* the inner card fills the grid cell so every card in a row is equally tall */
+  min-width: 0;
+}
+.solution__inner {
+  --mx: 50%;
+  --my: 0%;
+  --rx: 0deg;
+  --ry: 0deg;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.7rem;
+  min-width: 0;
+  padding: clamp(1.4rem, 2.4vw, 1.9rem);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  isolation: isolate;
+}
+/* Cursor spotlight: only visible once usePointerFx has set [data-spot] (desktop fine pointer, no reduced motion). */
+.solution__inner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    340px circle at var(--mx) var(--my),
+    rgba(94, 234, 212, 0.2),
+    rgba(196, 166, 255, 0.1) 45%,
+    transparent 70%
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+.solution__inner[data-spot]::before {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .solution__inner {
+    transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+    transition:
+      transform 0.35s var(--ease),
+      border-color var(--dur) var(--ease),
+      background-color var(--dur) var(--ease);
+  }
+  .solution__inner::before {
+    transition: opacity var(--dur) var(--ease);
+  }
+  .solution:not([data-soon]) .solution__inner:hover {
+    border-color: rgba(94, 234, 212, 0.32);
+    background: var(--glass-bg-strong);
+  }
+}
+
+/* Icon in a gradient-ringed tile: Noche fill, aqua to lavender ring. */
+.solution__tile {
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  margin-bottom: 0.5rem;
+  border: 1.5px solid transparent;
+  border-radius: 1.1rem;
+  background:
+    linear-gradient(var(--noche), var(--noche)) padding-box,
+    var(--grad-brand) border-box;
+  color: var(--aqua);
+  box-shadow: 0 10px 28px -12px rgba(94, 234, 212, 0.55);
+}
+
+.solution__tag {
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  line-height: 1.45;
+  text-transform: uppercase;
+  color: var(--aqua);
+}
+.solution__name {
+  text-wrap: balance;
+}
+@media (min-width: 1200px) {
+  /* Four across: reserve two lines so the names line up even when one category label wraps. */
+  .solution__tag {
+    min-height: 2.9em;
+  }
+}
+.solution__text {
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--lav-claro);
+}
+
+/* Link with an arrow that slides on hover. */
+.solution__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  margin-top: auto;
+  padding-top: 0.5rem;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--aqua);
+}
+.solution__arrow {
+  display: block;
+}
+@media (hover: hover) {
+  .solution__arrow {
+    transition: transform var(--dur) var(--ease);
+  }
+  .solution__link:hover,
+  .solution__link:focus-visible {
+    color: var(--niebla);
+  }
+  .solution__link:hover .solution__arrow,
+  .solution__link:focus-visible .solution__arrow {
+    transform: translateX(5px);
+  }
+}
+
+/* ---- "Soon" card: dimmed with colour tokens (never low opacity on text), lavender badge, no link ---- */
+.solution[data-soon] .solution__inner {
+  --soon-text: #a8a1c5; /* about 7:1 on the card surface */
+  background: rgba(243, 240, 250, 0.025);
+  border-style: dashed;
+  border-color: rgba(185, 178, 210, 0.22);
+  box-shadow: none;
+}
+.solution[data-soon] .solution__tile {
+  background:
+    linear-gradient(var(--noche), var(--noche)) padding-box,
+    linear-gradient(120deg, rgba(185, 178, 210, 0.4), rgba(185, 178, 210, 0.14)) border-box;
+  color: var(--soon-text);
+  box-shadow: none;
+}
+.solution[data-soon] .solution__tag,
+.solution[data-soon] .solution__text {
+  color: var(--soon-text);
+}
+.solution[data-soon] .solution__name {
+  color: var(--lav-claro);
+}
+.solution__badge {
+  position: absolute;
+  top: 1.1rem;
+  right: 1.1rem;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid rgba(196, 166, 255, 0.45);
+  border-radius: var(--r-pill);
+  background: rgba(196, 166, 255, 0.16);
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--lav);
+}

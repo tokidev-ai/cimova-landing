@@ -1,0 +1,210 @@
+/* ---------- Section: Pricing ---------- */
+/* Content is visible by default; useReveal (GSAP) writes the from-states on each <article>.
+   The raised look, the animated border and the hover effects live on the inner card. */
+
+@property --angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.pricing {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-block: var(--section-y);
+  background:
+    radial-gradient(60rem 28rem at 50% 62%, rgba(196, 166, 255, 0.1), transparent 70%),
+    radial-gradient(40rem 22rem at 78% 30%, rgba(94, 234, 212, 0.07), transparent 70%),
+    var(--noche);
+}
+
+.pricing__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+  max-width: 46rem;
+  margin: 0 auto clamp(2.5rem, 6vw, 4.5rem);
+  text-align: center;
+}
+.pricing__sub {
+  font-size: var(--fs-lead);
+  color: var(--lav-claro);
+}
+
+/* ---- Grid: stacked (Professional first) below 1024px, three across from 1024px ---- */
+.pricing__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.25rem, 2.4vw, 1.75rem);
+  max-width: 34rem;
+  margin-inline: auto;
+}
+/* The DOM order stays Starter, Professional, Business; on mobile the recommended plan leads. */
+.plan[data-plan='professional'] {
+  order: -1;
+}
+@media (min-width: 1024px) {
+  .pricing__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    max-width: none;
+    margin-inline: 0;
+  }
+  .plan[data-plan='professional'] {
+    order: 0;
+    margin-block: -0.9rem; /* raised: taller than its neighbours, no transform on the GSAP node */
+  }
+}
+
+/* ---- Card ---- */
+.plan {
+  display: flex;
+  min-width: 0;
+}
+.plan__inner {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
+  min-width: 0;
+  padding: clamp(1.6rem, 2.6vw, 2.25rem);
+  border-radius: var(--r-lg);
+  isolation: isolate;
+}
+@media (hover: hover) {
+  .plan__inner {
+    transition:
+      border-color var(--dur) var(--ease),
+      background-color var(--dur) var(--ease);
+  }
+  .plan:not([data-featured]) .plan__inner:hover {
+    border-color: rgba(94, 234, 212, 0.32);
+    background: var(--glass-bg-strong);
+  }
+}
+
+.plan__name {
+  font-size: 1.3rem;
+  color: var(--lav-claro);
+}
+.plan__price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+.plan__price {
+  font-family: var(--font-heading);
+  font-size: clamp(3rem, 5vw, 3.75rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--niebla);
+}
+.plan__per {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  color: var(--lav-claro);
+}
+.plan__desc {
+  color: var(--lav-claro);
+  line-height: 1.6;
+}
+.plan__features {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+  margin-block: 0.4rem 1.2rem;
+  padding-top: 1.3rem;
+  border-top: 1px solid var(--hairline);
+}
+.plan__features li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  line-height: 1.45;
+  color: var(--niebla);
+}
+.plan__star {
+  margin-top: 0.28em;
+  color: var(--aqua);
+}
+.plan__cta {
+  width: 100%;
+  margin-top: auto;
+}
+
+/* ---- Professional: the featured plan ---- */
+.plan__badge {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 0.38rem 1rem;
+  border-radius: var(--r-pill);
+  background: var(--grad-brand);
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--noche);
+  box-shadow: 0 8px 24px -8px rgba(94, 234, 212, 0.6);
+}
+.plan[data-featured] .plan__inner {
+  padding-top: calc(clamp(1.6rem, 2.6vw, 2.25rem) + 0.6rem); /* room for the badge */
+  --angle: 0deg; /* static fallback where @property is unsupported (the var() must still resolve) */
+  border: 1.5px solid transparent;
+  /* Opaque padding box over a conic border box: only the border shows the rotating gradient. The conic layer is
+     sized from the border box (origin) so it does not tile into the border and leave seams at the edges. */
+  background:
+    linear-gradient(180deg, rgba(196, 166, 255, 0.1), rgba(94, 234, 212, 0.04)) padding-box,
+    linear-gradient(var(--surface-raised), var(--surface-raised)) padding-box,
+    conic-gradient(from var(--angle), var(--aqua), var(--lav), var(--aqua)) border-box;
+  background-origin: padding-box, padding-box, border-box;
+  background-clip: padding-box, padding-box, border-box;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none; /* opaque anyway; keeps the per-frame repaint of the animated border cheap */
+  box-shadow:
+    0 30px 80px -34px rgba(94, 234, 212, 0.45),
+    0 0 70px -28px rgba(196, 166, 255, 0.5);
+  animation: plan-spin 6s linear infinite;
+}
+@media (min-width: 1024px) {
+  .plan__desc {
+    min-height: 3.2em; /* two lines: keeps the feature lists aligned across the row */
+  }
+  /* The raised card starts 0.9rem higher: pad it the same so names, prices and lists line up across the row. */
+  .plan[data-featured] .plan__inner {
+    padding-top: calc(clamp(1.6rem, 2.6vw, 2.25rem) + 0.9rem);
+  }
+}
+.plan[data-featured] .plan__name {
+  color: var(--niebla);
+}
+.plan[data-featured] .plan__price {
+  background: var(--grad-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.plan[data-featured] .plan__star {
+  color: var(--lav);
+}
+@keyframes plan-spin {
+  to {
+    --angle: 360deg;
+  }
+}
+
+.pricing__note {
+  max-width: 40rem;
+  margin: clamp(2.5rem, 5vw, 3.5rem) auto 0;
+  text-align: center;
+  color: var(--lav-claro);
+}

@@ -1,20 +1,24 @@
-# Cimova — company site
+# Cimova — landing page
 
-Implementation of the Claude Design handoff in `project/Cimova.dc.html` (Vite + React + TypeScript, static).
+Cimova landing (ES default, EN) — Vite + React 19 + TypeScript, GSAP/ScrollTrigger + Lenis for motion. Brand rules: `docs/superpowers/specs/2026-11-26-cimova-rebrand-design.md`; copy source of truth: `docs/superpowers/specs/copy-cimova-app.md`.
 
 ```sh
 npm install
-npm run dev      # local dev server
+npm run dev      # local dev server (http://localhost:5173)
+npm test         # vitest
 npm run build    # type-check + production build to dist/
 ```
 
-- `src/i18n.ts` — all ES/EN copy (language persists in `localStorage` as `cimova-lang`)
-- `src/config.ts` — default language, star-field toggle, email / WhatsApp / GlowApp links
-- `src/components/` — one component per section; `src/motion.ts` holds the shared scroll/reveal helpers
-- `src/styles.css` — all styling, values taken 1:1 from the design
+- `src/i18n.ts` — all ES/EN copy (language persists in `localStorage` as `cimova-lang`; cookie choice as `cimova-cookies`)
+- `src/config.ts` — URL helpers (`appUrl`, `legalUrl`, `whatsappUrl`), section ids, and `TEAM` (team names/photos go here)
+- `src/components/sections/` — one component per page section (Hero, Benefits, Features, Cima, Solutions, Pricing, Team, FinalCta, Contact); `layout/` (Nav, Footer, CookieBanner), `brand/` (Logo, Peaks, Halos…), `mockups/`, `ui/`
+- `src/anim/` — motion helpers (Lenis, reveal, pointer effects, ambient pause, chat schedule)
+- `src/styles/` — tokens (brand colors/type/spacing) and base styles; each section has its own css next to it
 
-Placeholders still to replace: team names/photos (`Team.tsx`), WhatsApp number (`config.ts`),
-and the contact form endpoint (`Contact.tsx` only shows the thank-you state today).
+Placeholders still to replace: team names/photos (`TEAM` in `config.ts`) and the contact form endpoint
+(`Contact.tsx` only shows the thank-you state today — see the `TODO(endpoint)` comment; nothing is sent anywhere yet).
+
+Deploy: Firebase Hosting site `cimova-landing` (`firebase.json`, `.firebaserc`) — `npm run build && firebase deploy --only hosting`.
 
 ---
 

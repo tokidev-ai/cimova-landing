@@ -1,0 +1,449 @@
+/* ---------- Section: Features (pinned scroll showcase on desktop, stacked elsewhere) ---------- */
+/*
+ * GSAP owns opacity/transform of: [data-reveal] items, .fx-copy, .fx-mock, .fx-hint, .fx-progress__fill.
+ * None of those carry a CSS transition on opacity/transform; CSS-only motion lives on other elements.
+ */
+
+.features {
+  position: relative;
+  isolation: isolate;
+  background: var(--noche);
+}
+
+/* ===================== Shared pieces ===================== */
+
+.fx-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  min-width: 0;
+}
+.fx-head--center {
+  align-items: center;
+  max-width: 50rem;
+  margin-inline: auto;
+  text-align: center;
+}
+.fx-title {
+  max-width: 18ch;
+  text-wrap: balance;
+}
+
+.fx-step {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.15rem;
+  font-family: var(--font-heading);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--aqua);
+  font-variant-numeric: tabular-nums;
+}
+.fx-step__of {
+  color: var(--lav-claro);
+  opacity: 0.75;
+}
+.fx-copy__title {
+  font-size: clamp(1.5rem, 2.1vw, 2rem);
+  letter-spacing: -0.02em;
+}
+.fx-copy__text {
+  max-width: 31rem;
+  font-size: var(--fs-lead);
+  line-height: 1.6;
+  color: var(--lav-claro);
+}
+
+/* ---- Glass stage behind a mockup: halo + glass plate + slow light sweep (all decorative) ---- */
+.fx-stage {
+  position: relative;
+  pointer-events: none;
+}
+.fx-stage__halo {
+  position: absolute;
+  inset: 6% -4%;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side at 32% 38%, rgba(94, 234, 212, 0.26), transparent 72%),
+    radial-gradient(closest-side at 70% 66%, rgba(196, 166, 255, 0.3), transparent 72%);
+  filter: blur(36px);
+}
+.fx-stage__glass {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-lg);
+  background:
+    radial-gradient(rgba(243, 240, 250, 0.08) 1px, transparent 1.4px) 0 0 / 22px 22px,
+    linear-gradient(155deg, rgba(243, 240, 250, 0.075), rgba(243, 240, 250, 0.02) 48%, rgba(196, 166, 255, 0.06));
+  box-shadow:
+    inset 0 1px 0 rgba(243, 240, 250, 0.09),
+    0 40px 100px -48px rgba(0, 0, 0, 0.9);
+}
+/* The dot grid fades towards the edges so the plate reads as light, not as a pattern. */
+.fx-stage__glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 45%, transparent 35%, rgba(10, 7, 20, 0.55) 100%);
+}
+.fx-stage__sweep {
+  position: absolute;
+  top: -25%;
+  bottom: -25%;
+  left: 0;
+  width: 38%;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(243, 240, 250, 0.05) 40%,
+    rgba(94, 234, 212, 0.09) 50%,
+    rgba(196, 166, 255, 0.05) 60%,
+    transparent 100%
+  );
+  transform: translateX(-160%) skewX(-14deg);
+  animation: fx-sweep 10s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  will-change: transform;
+}
+@keyframes fx-sweep {
+  0%,
+  52% {
+    transform: translateX(-160%) skewX(-14deg);
+  }
+  100% {
+    transform: translateX(380%) skewX(-14deg);
+  }
+}
+
+/* ===================== Stacked mode ===================== */
+
+.features:not(.features--pinned) {
+  overflow: clip; /* halos never cause horizontal scroll */
+  padding-block: var(--section-y);
+}
+.fx-stack {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2.75rem, 7vw, 5rem);
+}
+.fx-list {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(3.5rem, 9vw, 6.5rem);
+}
+.fx-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.75rem, 4vw, 3rem);
+}
+.fx-item__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.8rem;
+  min-width: 0;
+}
+.fx-badge {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 0.35rem;
+  border: 1.5px solid transparent;
+  border-radius: 1rem;
+  background:
+    linear-gradient(var(--noche), var(--noche)) padding-box,
+    var(--grad-brand) border-box;
+  color: var(--aqua);
+  box-shadow: 0 10px 28px -12px rgba(94, 234, 212, 0.55);
+}
+.fx-item__stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* gives the .win container its width */
+  min-width: 0;
+  padding: clamp(0.9rem, 3vw, 2rem);
+}
+.fx-item__stage > .fx-stage {
+  position: absolute;
+  inset: 0;
+}
+.fx-item__mock {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+@media (min-width: 768px) {
+  .fx-item {
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  }
+  .fx-item:nth-child(even) {
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+  }
+  .fx-item:nth-child(even) .fx-item__copy {
+    order: 2;
+  }
+}
+
+/* ===================== Pinned mode ===================== */
+
+/*
+ * The pinned frame is exactly one viewport tall (svh with a vh fallback), with the floating nav's
+ * height reserved on top. The grid inside fits that box; its height is clamped so very tall
+ * screens do not stretch the stage.
+ */
+.fx-pin {
+  --fx-top: calc(var(--nav-h) + clamp(0.5rem, 2.2vh, 1.5rem));
+  --fx-bottom: clamp(1rem, 4vh, 2.5rem);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  height: 100vh;
+  height: 100svh;
+  padding-top: var(--fx-top);
+  padding-bottom: var(--fx-bottom);
+  overflow: hidden;
+  background: var(--noche);
+}
+.fx-pin__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.fx-pin__bg .halo {
+  opacity: 0.75;
+}
+
+.fx-grid {
+  --fx-stage-pad: clamp(1.1rem, 2.6vh, 2rem);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  column-gap: clamp(2.5rem, 5vw, 5rem);
+  height: 100%;
+  max-height: 46rem;
+}
+
+.fx-pin .fx-head {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: end;
+  gap: clamp(0.6rem, 1.6vh, 1rem);
+}
+.fx-pin .fx-title {
+  font-size: clamp(2rem, min(3.5vw, 6.2vh), 3.25rem);
+}
+
+.fx-nav {
+  grid-column: 1;
+  grid-row: 2;
+  width: 100%;
+  max-width: 27rem;
+  margin-top: clamp(1.1rem, 3.6vh, 2.25rem);
+}
+
+/* ---- Tabs: a segmented control; the gradient pill slides and shifts from aqua to lavender ---- */
+.fx-tabs {
+  --fx-tabs-pad: 5px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: var(--fx-tabs-pad);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-pill);
+  background: var(--glass-bg);
+}
+.fx-tabs__pill {
+  position: absolute;
+  top: var(--fx-tabs-pad);
+  bottom: var(--fx-tabs-pad);
+  left: var(--fx-tabs-pad);
+  width: calc((100% - 2 * var(--fx-tabs-pad)) / 3);
+  border-radius: var(--r-pill);
+  background: linear-gradient(90deg, var(--aqua), var(--lav));
+  background-size: 300% 100%;
+  background-position: calc(var(--fx-i, 0) * 50%) 0;
+  box-shadow:
+    0 8px 26px -10px rgba(94, 234, 212, 0.6),
+    0 0 22px -8px rgba(196, 166, 255, 0.5);
+  transform: translateX(calc(var(--fx-i, 0) * 100%));
+  transition:
+    transform 0.55s var(--ease),
+    background-position 0.55s var(--ease);
+}
+.fx-tab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-width: 0;
+  height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  font-family: var(--font-heading);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+  color: var(--lav-claro);
+  transition: color 0.3s var(--ease);
+}
+.fx-tab[aria-selected='true'] {
+  color: var(--noche);
+}
+.fx-tab:focus-visible {
+  outline: 2px solid var(--niebla);
+  outline-offset: 2px;
+  border-radius: var(--r-pill);
+}
+@media (hover: hover) {
+  .fx-tab[aria-selected='false']:hover {
+    color: var(--niebla);
+  }
+}
+
+/* ---- Progress: thin track bound to the pin's progress (GSAP scales the fill) ---- */
+.fx-progress {
+  position: relative;
+  height: 3px;
+  margin: 0.9rem var(--fx-tabs-pad, 5px) 0;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(243, 240, 250, 0.12);
+}
+.fx-progress__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--grad-brand);
+  transform-origin: 0 50%;
+}
+/* Two hairline notches mark the three stretches. */
+.fx-progress::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent calc(100% / 3 - 1px), var(--noche) 0 calc(100% / 3 + 1px), transparent 0),
+    linear-gradient(90deg, transparent calc(200% / 3 - 1px), var(--noche) 0 calc(200% / 3 + 1px), transparent 0);
+}
+
+/* ---- Stage column and the three stacked panels (subgrid keeps copy/mockup aligned to the grid) ---- */
+.fx-pin .fx-stage {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  align-self: center;
+  height: var(--fx-stage-h, 100%);
+  max-height: 100%;
+}
+.fx-panel {
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-template-rows: subgrid;
+  min-height: 0;
+  pointer-events: none;
+}
+.fx-panel:focus {
+  outline: none;
+}
+.fx-panel:focus-visible .fx-copy {
+  outline: 2px solid var(--aqua);
+  outline-offset: 8px;
+  border-radius: 10px;
+}
+
+.fx-copy {
+  grid-column: 1;
+  grid-row: 3;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(0.5rem, 1.4vh, 0.85rem);
+  min-width: 0;
+  padding-top: clamp(1.25rem, 4.5vh, 2.75rem);
+  pointer-events: auto;
+}
+.fx-mock {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  align-self: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* gives the .win container its width */
+  width: 100%;
+  min-width: 0;
+  padding: var(--fx-stage-pad);
+  pointer-events: auto;
+}
+
+/* Short laptop screens: the mockups' rows are rem-sized, so shrink the window itself to keep it in frame. */
+@media (max-height: 680px) {
+  .fx-pin .fx-mock .win {
+    zoom: 0.9;
+  }
+}
+@media (max-height: 600px) {
+  .fx-pin .fx-mock .win {
+    zoom: 0.78;
+  }
+}
+
+/* ---- "Keep scrolling" (GSAP fades it out near the end of the pin) ---- */
+.fx-hint {
+  grid-column: 1;
+  grid-row: 4;
+  align-self: end;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--lav-claro);
+}
+.fx-hint__icon {
+  display: inline-flex;
+  color: var(--aqua);
+  animation: fx-bob 1.8s ease-in-out infinite;
+}
+@keyframes fx-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+/* ===================== Reduced motion: no ambient motion ===================== */
+@media (prefers-reduced-motion: reduce) {
+  .fx-stage__sweep,
+  .fx-hint__icon {
+    animation: none;
+  }
+  .fx-stage__sweep {
+    display: none;
+  }
+  .fx-tabs__pill,
+  .fx-tab {
+    transition: none;
+  }
+}
